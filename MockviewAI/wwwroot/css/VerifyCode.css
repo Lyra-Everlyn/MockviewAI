@@ -1,0 +1,136 @@
+/* MockviewAI | Nhập mã xác thực
+   Dùng chung cho Views/Auth/VerifyRegistrationCode.cshtml và VerifyResetCode.cshtml
+   Khung dùng chung nằm trong Login.css */
+
+/* #region Email nhận mã */
+.otp-email {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    max-width: 100%;
+    margin: -12px 0 22px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+/* #endregion */
+
+/* #region 6 ô số kiểu ô gạch */
+.otp-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.otp-control {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.otp-control__digit {
+    width: 100%;
+    min-width: 0;
+    height: 64px;
+    border: 3px solid;
+    border-radius: 16px;
+    font: inherit;
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+    .otp-control__digit::placeholder {
+        color: transparent;
+    }
+
+.otp-control__message {
+    min-height: 0;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .otp-control__message:empty {
+        display: none;
+    }
+
+.otp-hint {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 13px;
+}
+/* #endregion */
+
+/* #region Gửi lại mã */
+.otp-resend {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.otp-resend__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.otp-resend__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .otp-resend__button:disabled {
+        cursor: default;
+    }
+
+    .otp-resend__button[hidden] {
+        display: none;
+    }
+
+.otp-resend__status {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.otp-help {
+    font-size: 13px;
+}
+/* #endregion */
+
+@media (max-width: 880px) {
+    .otp-control {
+        gap: 6px;
+    }
+
+    .otp-control__digit {
+        height: 54px;
+        border-radius: 12px;
+        font-size: 22px;
+    }
+}

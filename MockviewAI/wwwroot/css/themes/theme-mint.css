@@ -1,0 +1,227 @@
+/* MockviewAI | Theme sáng (Bạc hà)
+   Khai báo biến màu và các quy tắc chỉ dành cho theme sáng. Quy tắc dùng chung nằm trong theme-shared.css.
+   Nút chính: gờ 3D xanh ngọc. Nút phụ: nền nhạt (xanh ngọc / xanh dương). */
+
+/* #region Biến màu */
+:root {
+    --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --layout-max-width: 1040px;
+    --color-page: #e4f0ea;
+    --color-surface: #f4faf8;
+    --color-surface-soft: #eaf4f0;
+    --color-text: #263f3b;
+    --color-text-soft: #3f5a55;
+    --color-muted: #557069;
+    --color-subtle: #7a928c;
+    --color-border: #d3e4df;
+    --color-border-strong: #bcd4cd;
+    --color-primary: #11735f;
+    --color-primary-hover: #0c5e4d;
+    --color-primary-soft: #d5f2ea;
+    --color-primary-text: #ffffff;
+    --color-success: #1d7a52;
+    --color-success-soft: #e3f6ec;
+    --color-warning: #94600f;
+    --color-warning-soft: #fff4d9;
+    --color-danger: #c2414f;
+    --color-danger-soft: #ffeef0;
+
+    /* Thanh điều hướng */
+    --color-nav: rgba(244, 250, 248, .96);
+    --color-nav-text: #557069;
+    --color-nav-text-active: #263f3b;
+    --color-nav-border: #d3e4df;
+    --color-nav-control-border: #c4dbd4;
+    --color-nav-mobile: rgba(244, 250, 248, .97);
+    --radius-panel: 28px;
+    --radius-card: 22px;
+    --radius-control: 14px;
+    --radius-button: 999px;
+    --shadow-panel: 0 6px 0 #c6ddd6;
+    --shadow-card: 0 5px 0 #c6ddd6;
+    --shadow-card-hover: 0 7px 0 #b9d3cb;
+    --shadow-control: 0 4px 0 #c6ddd6;
+    --shadow-mobile-nav: 0 -5px 0 #d3e4df;
+
+    /* Khung thẻ: viền trắng dày kiểu game */
+    --border-card: 3px;
+    --color-card-border: #ffffff;
+    --color-section-marker: #3d93e6;
+
+    /* Nút chính: gờ 3D */
+    --color-button-main: #36deb6;
+    --color-button-main-hover: #45e4bf;
+    --color-button-main-text: #073b30;
+    --color-button-main-edge: #1f9c80;
+    --shadow-button-main: 0 3px 0 #1f9c80;
+    --shadow-button-main-pressed: 0 0 0 #1f9c80;
+    --text-shadow-button-main: none;
+    --button-press-offset: 3px;
+    --button-hover-lift: 0px;
+
+    /* Nút chính màu phụ (xanh dương), cùng kiểu bong bóng icon */
+    --color-button-alt: #5ab2f6;
+    --color-button-alt-hover: #6bbbf8;
+    --color-button-alt-text: #082e52;
+    --color-button-alt-edge: #2a7cc9;
+
+    /* Hai ô hành động trang chủ */
+    --color-tile-practice: #d9f5ec;
+    --color-tile-cv: #dfeefc;
+    --color-tile-practice-ring: rgba(17, 115, 95, .14);
+    --color-tile-practice-ring-strong: rgba(17, 115, 95, .24);
+    --color-tile-cv-ring: rgba(36, 104, 174, .14);
+    --color-tile-cv-ring-strong: rgba(36, 104, 174, .24);
+    --color-tile-practice-label: #11735f;
+    --color-tile-cv-label: #2468ae;
+
+    /* Trang Hồ sơ */
+    --color-streak: #b8650a;
+    --color-presence: #2fbf5f;
+
+    /* Nút phụ: nền nhạt */
+    --color-button-soft: #d5f7ee;
+    --color-button-soft-hover: #c3f0e3;
+    --color-button-soft-text: #0f5e4c;
+    --color-button-info: #dceefd;
+    --color-button-info-hover: #cbe5fb;
+    --color-button-info-text: #174a80;
+    --shadow-button-soft: inset 0 -3px 0 rgba(0, 0, 0, .06);
+
+    /* Chữ / viền trên nền gradient */
+    --color-on-gradient: #ffffff;
+    --color-on-gradient-border: rgba(255, 255, 255, .32);
+    --color-on-gradient-border-strong: rgba(255, 255, 255, .6);
+    --color-on-gradient-surface: rgba(255, 255, 255, .16);
+
+    /* Viền và trạng thái đậm của các màu ngữ nghĩa */
+    --color-success-border: #b2e0c6;
+    --color-warning-border: #efd9a4;
+    --color-danger-border: #f2c6cc;
+    --color-danger-soft-strong: #ffe1e5;
+    --color-danger-hover: #a83442;
+    --color-on-danger: #ffffff;
+
+    /* Thông tin (xanh dương) */
+    --color-info: #2468ae;
+    --color-info-soft: #e6f1fc;
+    --color-info-border: #c5daee;
+
+    /* Chế độ Thực chiến */
+    --color-mode-live: #b9521b;
+    --color-mode-live-soft: #fff0e6;
+    --color-mode-live-border: #f2cba9;
+    --color-on-mode-live: #ffffff;
+
+    /* Người phỏng vấn */
+    --color-persona-linh: #2468ae;
+    --color-persona-nam: #11735f;
+    --color-persona-an: #7b52a8;
+
+    /* 4 loại đánh giá câu trả lời: Đúng / Hơi đặc biệt / Đặc biệt / Sai (trang Kết quả, Chi tiết) */
+    --color-verdict-correct: #1d7a52;
+    --color-verdict-partial: #2468ae;
+    --color-verdict-special: #7b52a8;
+    --color-verdict-wrong: #b63d4c;
+
+    /* Màn hình chờ khi gửi form */
+    --color-loading-backdrop: rgba(20, 40, 36, .72);
+    --shadow-loading-dialog: 0 24px 72px rgba(20, 40, 36, .24);
+}
+/* #endregion */
+
+/* #region Thanh điều hướng */
+.app-nav__desktop {
+    background: var(--color-nav);
+    border-bottom-color: var(--color-nav-border);
+    box-shadow: 0 4px 0 rgba(198, 221, 214, .7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.app-brand span {
+        color: var(--color-info);
+    }
+
+.user-avatar {
+    background: var(--color-button-main);
+    color: var(--color-button-main-text);
+    border-color: #ffffff;
+    box-shadow: 0 3px 0 #17866d;
+}
+/* #endregion */
+
+/* #region Nút */
+.theme-toggle {
+    border-color: transparent;
+    background: var(--color-button-soft);
+    color: var(--color-button-soft-text);
+    box-shadow: var(--shadow-button-soft);
+}
+/* #endregion */
+
+/* #region Thẻ dùng chung */
+.action-card:hover,
+.session-card:hover {
+    border-color: #ffffff;
+}
+/* #endregion */
+
+/* #region Trang Tải CV lên + Đang lưu CV */
+.cv-dropzone {
+    border-color: #9cc3e8;
+    background: #eef6fd;
+}
+/* #endregion */
+
+/* #region Trang Góp ý + Cảm ơn */
+.feedback-star {
+    background: var(--color-surface-soft);
+    color: #cfe0da;
+}
+
+.feedback-star.is-selected {
+        color: #f5b700;
+        filter: drop-shadow(0 2px 0 #d69400);
+    }
+
+.feedback-comment {
+    border-color: var(--color-border-strong);
+    background: #ffffff;
+}
+/* #endregion */
+
+/* #region Trang quản trị */
+.admin-stars {
+    color: #f5b700;
+}
+
+.admin-stars__empty {
+    color: #cfe0da;
+}
+/* #endregion */
+
+/* #region Thẻ Góp ý */
+.feedback-action-card {
+    border-color: #ffffff;
+    background: #eef6fd;
+    box-shadow: 0 5px 0 #c6dcef;
+}
+
+.feedback-action-card .action-card__icon {
+        background: #dceefd;
+        color: var(--color-info);
+    }
+
+.feedback-action-card .action-card__eyebrow {
+        color: #4c7fae;
+    }
+
+.feedback-action-card .action-card__title {
+        color: #23476b;
+    }
+
+.feedback-action-card .action-card__description {
+        color: #47627c;
+    }
+/* #endregion */

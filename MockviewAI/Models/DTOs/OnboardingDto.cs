@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using MockviewAI.Models.Validation;
 
 namespace MockviewAI.Models.DTOs
 {
@@ -13,9 +14,10 @@ namespace MockviewAI.Models.DTOs
         [MaxLength(100)]
         public string Major { get; set; } = string.Empty;
 
-        /// <summary>Vị trí muốn ứng tuyển.</summary>
-        [Required(ErrorMessage = "Vui lòng nhập vị trí muốn ứng tuyển.")]
+        /// <summary>Vị trí muốn ứng tuyển: tên một trong 15 vị trí của ItRoleCatalog.</summary>
+        [Required(ErrorMessage = "Vui lòng chọn vị trí muốn ứng tuyển.")]
         [MaxLength(100)]
+        [ItRoleName]
         public string TargetPosition { get; set; } = string.Empty;
 
         /// <summary>Tình trạng tốt nghiệp.</summary>

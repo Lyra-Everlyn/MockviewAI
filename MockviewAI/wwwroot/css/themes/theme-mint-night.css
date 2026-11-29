@@ -1,0 +1,287 @@
+/* MockviewAI | Theme tối (Bạc hà đêm xanh than)
+   Thay cho theme-mint.css khi bật giao diện tối; dùng chung base.css và components.css.
+   Nền xanh than, viền mảnh, xanh ngọc làm màu nhấn. */
+
+/* #region Biến màu */
+:root {
+    color-scheme: dark;
+    --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --layout-max-width: 1040px;
+    --color-page: #0d1521;
+    --color-surface: #141e2d;
+    --color-surface-soft: #1a2638;
+    --color-text: #e6edf6;
+    --color-text-soft: #b4c0d0;
+    --color-muted: #94a3b8;
+    --color-subtle: #7c8aa0;
+    --color-border: #22304a;
+    --color-border-strong: #31435f;
+    --color-primary: #4fe0bf;
+    --color-primary-hover: #7eebd2;
+    --color-primary-soft: #16343a;
+    --color-primary-text: #0d1521;
+    --color-success: #6fdbac;
+    --color-success-soft: #163c35;
+    --color-warning: #f2c378;
+    --color-warning-soft: #463520;
+    --color-danger: #ff8c99;
+    --color-danger-soft: #4b2737;
+
+    /* Thanh điều hướng */
+    --color-nav: rgba(13, 21, 33, .96);
+    --color-nav-text: #94a3b8;
+    --color-nav-text-active: #e6edf6;
+    --color-nav-border: #22304a;
+    --color-nav-control-border: #2b3c58;
+    --color-nav-mobile: rgba(13, 21, 33, .98);
+    --radius-panel: 28px;
+    --radius-card: 22px;
+    --radius-control: 14px;
+    --radius-button: 999px;
+    --shadow-panel: 0 6px 0 #070c14;
+    --shadow-card: 0 5px 0 #070c14;
+    --shadow-card-hover: 0 7px 0 #070c14;
+    --shadow-control: 0 8px 18px rgba(0, 0, 0, .3);
+    --shadow-mobile-nav: 0 -7px 24px rgba(0, 0, 0, .3);
+
+    /* Khung thẻ: viền dày kiểu game như theme sáng, màu xanh than sáng hơn nền thẻ */
+    --border-card: 3px;
+    --color-card-border: #24344f;
+    --color-section-marker: #36deb6;
+
+    /* Nút chính: gờ 3D (giữ nguyên như theme sáng) */
+    --color-button-main: #36deb6;
+    --color-button-main-hover: #45e4bf;
+    --color-button-main-text: #073b30;
+    --color-button-main-edge: #1f9c80;
+    --shadow-button-main: 0 3px 0 #1f9c80;
+    --shadow-button-main-pressed: 0 0 0 #1f9c80;
+    --text-shadow-button-main: none;
+    --button-press-offset: 3px;
+    --button-hover-lift: 0px;
+
+    /* Nút chính màu phụ (xanh dương), cùng kiểu bong bóng icon */
+    --color-button-alt: #5ab2f6;
+    --color-button-alt-hover: #6bbbf8;
+    --color-button-alt-text: #082e52;
+    --color-button-alt-edge: #2a7cc9;
+
+    /* Hai ô hành động trang chủ */
+    --color-tile-practice: radial-gradient(420px 260px at 85% 50%, rgba(54, 222, 182, .16), transparent 70%) #12233a;
+    --color-tile-cv: radial-gradient(420px 260px at 85% 50%, rgba(90, 178, 246, .16), transparent 70%) #13203a;
+    --color-tile-practice-ring: rgba(54, 222, 182, .28);
+    --color-tile-practice-ring-strong: rgba(54, 222, 182, .5);
+    --color-tile-cv-ring: rgba(90, 178, 246, .28);
+    --color-tile-cv-ring-strong: rgba(90, 178, 246, .5);
+    --color-tile-practice-label: #4fe0bf;
+    --color-tile-cv-label: #9ccdf7;
+
+    /* Trang Hồ sơ */
+    --color-streak: #f2a93b;
+    --color-presence: #4fd97a;
+
+    /* Nút phụ: nền trong suốt */
+    --color-button-soft: rgba(54, 222, 182, .14);
+    --color-button-soft-hover: rgba(54, 222, 182, .22);
+    --color-button-soft-text: #7eebd2;
+    --color-button-info: rgba(90, 178, 246, .16);
+    --color-button-info-hover: rgba(90, 178, 246, .24);
+    --color-button-info-text: #9ccdf7;
+    --shadow-button-soft: none;
+
+    /* Chữ / viền trên nền gradient */
+    --color-on-gradient: #e6edf6;
+    --color-on-gradient-border: rgba(255, 255, 255, .2);
+    --color-on-gradient-border-strong: rgba(255, 255, 255, .45);
+    --color-on-gradient-surface: rgba(255, 255, 255, .1);
+
+    /* Viền và trạng thái đậm của các màu ngữ nghĩa */
+    --color-success-border: #2c6a52;
+    --color-warning-border: #6b5226;
+    --color-danger-border: #6e3442;
+    --color-danger-soft-strong: #5a2c3d;
+    --color-danger-hover: #ffa3ad;
+    --color-on-danger: #2a0d14;
+
+    /* Thông tin (xanh dương) */
+    --color-info: #9ccdf7;
+    --color-info-soft: #1a2c45;
+    --color-info-border: #2f4c72;
+
+    /* Chế độ Thực chiến */
+    --color-mode-live: #ffa46b;
+    --color-mode-live-soft: #3d2618;
+    --color-mode-live-border: #7a4524;
+    --color-on-mode-live: #2a1406;
+
+    /* Người phỏng vấn */
+    --color-persona-linh: #9ccdf7;
+    --color-persona-nam: #7eebd2;
+    --color-persona-an: #cfa6f5;
+
+    /* 4 loại đánh giá câu trả lời: Đúng / Hơi đặc biệt / Đặc biệt / Sai (trang Kết quả, Chi tiết) */
+    --color-verdict-correct: #6fdbac;
+    --color-verdict-partial: #9ccdf7;
+    --color-verdict-special: #cfa6f5;
+    --color-verdict-wrong: #ff8c99;
+
+    /* Màn hình chờ khi gửi form */
+    --color-loading-backdrop: rgba(2, 6, 12, .82);
+    --shadow-loading-dialog: 0 24px 72px rgba(0, 0, 0, .48);
+}
+/* #endregion */
+
+/* #region Thanh điều hướng */
+.app-nav__desktop {
+    background: var(--color-nav);
+    border-bottom-color: var(--color-nav-border);
+    box-shadow: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.app-brand span {
+        color: var(--color-primary);
+    }
+
+.user-avatar {
+    background: var(--color-button-main);
+    color: var(--color-button-main-text);
+    border-color: var(--color-page);
+    box-shadow: 0 0 0 2px var(--color-border-strong);
+}
+/* #endregion */
+
+/* #region Nút */
+.theme-toggle {
+    border-color: transparent;
+    background: var(--color-button-soft);
+    color: var(--color-button-soft-text);
+}
+/* #endregion */
+
+/* #region Thẻ dùng chung */
+.action-card:hover,
+.session-card:hover {
+    border-color: #2f4566;
+}
+/* #endregion */
+
+/* #region Trang Tải CV lên + Đang lưu CV */
+.cv-dropzone {
+    border-color: var(--color-info-border);
+    background: rgba(90, 178, 246, .06);
+}
+/* #endregion */
+
+/* #region Trang Góp ý + Cảm ơn */
+.feedback-star {
+    background: var(--color-surface-soft);
+    color: #2a3a52;
+}
+
+.feedback-star.is-selected {
+        color: #ffc93c;
+        filter: drop-shadow(0 2px 0 #c9930b);
+    }
+
+.feedback-comment {
+    border-color: var(--color-border-strong);
+    background: #101928;
+}
+/* #endregion */
+
+/* #region Trang quản trị */
+.admin-stars {
+    color: #ffc93c;
+}
+
+.admin-stars__empty {
+    color: #2a3a52;
+}
+/* #endregion */
+
+/* #region Thẻ Góp ý */
+.feedback-action-card {
+    border-color: #2a4166;
+    background: #14203a;
+}
+
+.feedback-action-card .action-card__icon {
+        background: var(--color-info-soft);
+        color: var(--color-info);
+    }
+
+.feedback-action-card .action-card__eyebrow {
+        color: #8dbbe6;
+    }
+
+.feedback-action-card .action-card__title {
+        color: #dcebfa;
+    }
+
+.feedback-action-card .action-card__description {
+        color: #a9c0d6;
+    }
+/* #endregion */
+
+/* #region Bổ sung riêng cho nền tối
+   Phủ màu cho các phần tử trang tự đặt nền sáng hoặc dùng mặc định của trình duyệt.
+   Ô mã xác thực (.otp-control__digit) có màu riêng ở vùng "Trang nhập mã xác thực". */
+html, body {
+    background-color: var(--color-page);
+    color: var(--color-text);
+}
+
+.app-footer,
+.form-control,
+.form-control-wrap,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(.otp-control__digit),
+textarea,
+select {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+input::placeholder, textarea::placeholder {
+        color: var(--color-subtle);
+        opacity: 1;
+    }
+
+input:focus-visible, textarea:focus-visible, select:focus-visible,
+    button:focus-visible, a:focus-visible {
+        outline-color: var(--color-primary);
+    }
+
+input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--color-primary);
+}
+
+.app-nav__mobile {
+    background: var(--color-nav-mobile);
+    border-top-color: var(--color-nav-border);
+    box-shadow: var(--shadow-mobile-nav);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.session-card, .action-card:not(.feedback-action-card), .info-card, .stat-card, .empty-state {
+    background: var(--color-surface);
+}
+
+.session-card, .info-card, .stat-card, .empty-state {
+    border-color: var(--color-card-border);
+}
+
+html {
+    scrollbar-color: #31435f var(--color-page);
+}
+
+/* Trình duyệt tự điền sẽ tô nền trắng cho ô nhập nếu không ghi đè */
+input:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-text);
+    -webkit-box-shadow: 0 0 0 1000px #141e2d inset;
+    caret-color: var(--color-text);
+}
+/* #endregion */

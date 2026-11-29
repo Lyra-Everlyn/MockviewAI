@@ -13,6 +13,12 @@ namespace MockviewAI.Services.Auth
         /// <summary>Kiểm tra form, giữ thông tin chờ 10 phút trong Redis và gửi OTP 6 số (hiệu lực 5 phút, chờ 60 giây mới gửi lại).</summary>
         Task SendRegistrationOtpAsync(string email, string password, string confirmPassword, string firstName, string? lastName);
 
+        /// <summary>
+        /// Gửi lại OTP đăng ký (mã mới thay mã cũ) và gia hạn thông tin chờ thêm 10 phút.
+        /// Mỗi email chờ 60 giây giữa hai lần gửi; thông tin chờ đã hết hạn thì ném AuthException có IsSessionExpired = true.
+        /// </summary>
+        Task ResendRegistrationOtpAsync(string email);
+
         /// <summary>Đối chiếu OTP; sai 5 lần thì khoá IP tạm thời.</summary>
         Task<bool> VerifyRegistrationOtpAsync(string email, string code, string ipAddress);
 

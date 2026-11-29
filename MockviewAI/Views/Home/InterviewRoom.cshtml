@@ -1,9 +1,10 @@
 @model MockviewAI.Models.ViewModels.InterviewRoomViewModel
+@using MockviewAI.Services.Interviews
 @{
     Layout = null;
     ViewData["ActiveNav"] = "practice";
 
-    var faceClass = Model.InterviewerName switch { "Nam" => "f-nam", "An" => "f-an", _ => "" };
+    var faceKey = InterviewerCatalog.FindByName(Model.InterviewerName)?.Key ?? InterviewerCatalog.HrKey;
     var faceLetter = string.IsNullOrEmpty(Model.InterviewerName) ? "?" : Model.InterviewerName.Substring(0, 1).ToUpper();
     var progressStyle = $"width: {System.Convert.ToString(Model.ProgressPercent, System.Globalization.CultureInfo.InvariantCulture)}%;";
     var micCheckStyle = Model.AnsweredCount == 0 ? "display: flex;" : "display: none;";
@@ -26,151 +27,138 @@
 </head>
 <body class="app-layout interview-room-page">
     <div class="app-layout__content">
-        <div class="interview-room-shell">
-            <header class="interview-room-header">
-                <div class="interview-room-header__heading">
-                    <span class="interview-room-header__eyebrow">PHỎNG VẤN ĐANG DIỄN RA</span>
-                    <h1 class="interview-room-header__title">Phòng phỏng vấn</h1>
-                    <p class="interview-room-header__description">Tập trung vào từng câu hỏi, trả lời bằng giọng nói hoặc văn bản.</p>
-                </div>
-                <div class="interview-room-header__actions">
-                    <span class="interview-room-header__mode @(Model.IsLive ? "is-live" : "is-practice")">
-                        <i class="fa-solid @(Model.IsLive ? "fa-stopwatch" : "fa-book-open")" aria-hidden="true"></i>
-                        @(Model.IsLive ? "Thực chiến" : "Luyện tập")
+        @* Thanh trên: câu hiện tại, vị trí, chế độ, nút dừng. InterviewRoom.js cập nhật .badge-step và dải .tape-room *@
+        <header class="room-bar">
+            <span class="room-bar__brand" aria-hidden="true">Mockview<span>AI</span></span>
+            <strong class="room-bar__step badge-step">Câu @Model.QuestionNumber / @Model.TotalQuestions</strong>
+            <span class="room-bar__position">@Model.Position</span>
+            <div class="room-bar__actions">
+                <span class="room-bar__mode @(Model.IsLive ? "is-live" : "is-practice")">@(Model.IsLive ? "Thực chiến" : "Luyện tập")</span>
+                <button class="room-bar__stop" id="btn-stop-session" type="button">
+                    <i class="fa-solid fa-stop" aria-hidden="true"></i> Dừng buổi
+                </button>
+            </div>
+        </header>
+        <div class="room-progress">
+            <div class="tape tape-room" aria-hidden="true">
+                @for (int i = 1; i <= Model.TotalQuestions; i++)
+                {
+                    <span class="seg @(i < Model.QuestionNumber ? "done" : i == Model.QuestionNumber ? "now" : "")"></span>
+                }
+            </div>
+            <div class="progress-track" hidden><div class="progress-fill" style="@progressStyle"></div></div>
+        </div>
+
+        @* data-mode / think / max-answer / max-replays: InterviewRoom.js đọc để chạy luật Thực chiến *@
+        <main class="room-stage @(Model.IsLive ? "is-live" : "")" id="interview-room" data-session-id="@Model.SessionId" data-total="@Model.TotalQuestions"
+              data-mode="@Model.Mode" data-think="@Model.ThinkSeconds" data-max-answer="@Model.MaxAnswerSeconds" data-max-replays="@Model.MaxReplays">
+            @Html.AntiForgeryToken()
+
+            @* Câu hỏi: phản hồi của người phỏng vấn và nhãn câu hỏi thêm do JS bật / tắt khi sang câu mới *@
+            <section class="room-card room-question" aria-label="Câu hỏi">
+                <div class="room-asker">
+                    <span class="room-face room-face--@faceKey" aria-hidden="true">@faceLetter</span>
+                    <span class="room-asker__text">
+                        <strong>@Model.InterviewerName</strong>
+                        <small>@Model.InterviewerRole</small>
                     </span>
-                    <button class="room-btn room-btn--stop" id="btn-stop-session" type="button">
-                        <i class="fa-solid fa-circle-stop" aria-hidden="true"></i> Dừng buổi phỏng vấn
-                    </button>
+                    <span class="status-tag" id="status-tag" role="status">Đang hỏi...</span>
+                    @* JS đổi chữ qua lastChild: chữ phải là nút con cuối cùng *@
+                    <button class="room-replay" id="btn-replay" type="button" title="Nghe lại câu hỏi"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Nghe lại</button>
                 </div>
-            </header>
-            <section class="interview-room-progress" aria-label="Tiến độ phỏng vấn">
-                <div class="interview-room-progress__head">
-                    <strong class="badge-step">Câu @Model.QuestionNumber / @Model.TotalQuestions</strong>
-                    <span>@Model.Position</span>
-                </div>
-                <div class="tape tape-room" aria-hidden="true">
-                    @for (int i = 1; i <= Model.TotalQuestions; i++)
-                    {
-                        <span class="seg @(i < Model.QuestionNumber ? "done" : i == Model.QuestionNumber ? "now" : "")"></span>
-                    }
-                </div>
-                @* JS đồng bộ cả thanh tiến độ và dải phân đoạn *@
-                <div class="progress-track" hidden><div class="progress-fill" style="@progressStyle"></div></div>
-            </section>
-            @* data-mode / think / max-answer / max-replays: InterviewRoom.js đọc để chạy luật Thực chiến *@
-            <main class="interview-room-stage stage @(Model.IsLive ? "is-live" : "")" id="interview-room" data-session-id="@Model.SessionId" data-total="@Model.TotalQuestions"
-                  data-mode="@Model.Mode" data-think="@Model.ThinkSeconds" data-max-answer="@Model.MaxAnswerSeconds" data-max-replays="@Model.MaxReplays">
-                @Html.AntiForgeryToken()
-
-                @* Người phỏng vấn + trạng thái *@
-                <div class="asker">
-                    <div class="face @faceClass">@faceLetter</div>
-                    <div class="asker-text">
-                        <div class="who">@Model.InterviewerName</div>
-                        <div class="role">@Model.InterviewerRole</div>
-                    </div>
-                    <div class="status-tag" id="status-tag">Đang hỏi...</div>
-                    <button class="replay" id="btn-replay" type="button" title="Nghe lại câu hỏi">
-                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
-                        Nghe lại
-                    </button>
-                </div>
-
-                @* Câu hỏi: phản hồi của người phỏng vấn và nhãn câu hỏi thêm do JS bật / tắt khi sang câu mới *@
                 <p class="interviewer-reaction" id="interviewer-reaction" hidden><strong>@Model.InterviewerName:</strong> <span id="interviewer-reaction-text"></span></p>
                 <p class="followup-note" id="followup-note" hidden="@(!Model.IsFollowUp)">@Model.InterviewerName hỏi thêm về câu trả lời vừa rồi</p>
-                <h1 class="question" id="question-text">@Model.QuestionText</h1>
+                <h1 class="room-question__text" id="question-text">@Model.QuestionText</h1>
                 <p class="voice-note" id="voice-note" hidden>Máy chưa có giọng đọc tiếng Việt. Bạn vẫn đọc câu hỏi ở trên và trả lời bình thường.</p>
+            </section>
 
-                @if (Model.IsLive)
-                {
-                    @* Đồng hồ Thực chiến: suy nghĩ -> trả lời *@
-                    <div class="live-timer" id="live-timer" aria-live="polite" hidden>
-                        <span class="live-phase" id="live-phase">Chuẩn bị</span>
-                        <b class="live-clock" id="live-clock">0:@Model.ThinkSeconds.ToString("00")</b>
-                        <div class="live-bar"><i id="live-bar-fill"></i></div>
-                    </div>
-                }
-
-                @* Câu trả lời: viền cam + "Đang ghi âm" khi micro đang nghe (CSS :has(.status-tag.is-listening)) *@
-                <section class="answer transcript-box" aria-label="Câu trả lời của bạn">
-                    <div class="ans-head">
-                        <span class="rec">Đang ghi âm</span>
-                        <span class="ans-label">Câu trả lời của bạn</span>
-                        <span class="voice-level" id="voice-level" hidden></span>
-                    </div>
-                    <div class="transcript-text" id="transcript-text">Câu trả lời của bạn sẽ hiện ở đây.</div>
-                    <div class="transcript-meta" id="transcript-meta" hidden></div>
-                    <textarea class="answer-input" id="answer-input" rows="5" maxlength="2000" hidden
-                              placeholder="Gõ câu trả lời của bạn..."></textarea>
-                    <div class="wave wave-room" id="room-wave" aria-hidden="true" hidden></div>
-                    <p class="volume-hint" id="volume-hint" role="status" hidden>Bạn đang nói hơi nhỏ. Hãy nói to và rõ hơn để người phỏng vấn nghe được.</p>
-                    <button class="btn-clear-answer" id="btn-clear-answer" type="button" hidden>
-                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                        Xoá ghi âm, nói lại
-                    </button>
-                </section>
-
-                <div class="last-answer" id="last-answer" hidden></div>
-
-                <div class="dock">
-                    <button class="room-btn room-btn--mic" id="btn-speak" type="button">
-                        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
-                        Bấm để nói
-                    </button>
-                    <button class="room-btn room-btn--ghost" id="btn-type" type="button" hidden="@Model.IsLive">Gõ câu trả lời</button>
-                    <button class="room-btn room-btn--ghost" id="btn-skip" type="button">@(Model.IsFollowUp ? "Bỏ qua câu hỏi thêm" : Model.IsLive ? "Bỏ qua (tính Sai)" : "Bỏ qua câu này")</button>
-                    <button class="room-btn room-btn--primary" id="btn-send" type="button" hidden>Gửi câu trả lời</button>
+            @if (Model.IsLive)
+            {
+                @* Đồng hồ Thực chiến: suy nghĩ -> trả lời; data-low="1" khi còn dưới 20 giây *@
+                <div class="live-timer" id="live-timer" aria-live="polite" hidden>
+                    <span class="live-phase" id="live-phase">Chuẩn bị</span>
+                    <b class="live-clock" id="live-clock">0:@Model.ThinkSeconds.ToString("00")</b>
+                    <div class="live-bar"><i id="live-bar-fill"></i></div>
                 </div>
+            }
 
-                <p class="helper-text" id="room-message" hidden></p>
-
-                @* Hiện khi AI chấm lỗi *@
-                <div class="score-retry">
-                    <button class="room-btn room-btn--primary" id="btn-retry-score" type="button" hidden>Chấm lại</button>
-                    <button class="room-btn room-btn--ghost" id="btn-fallback-score" type="button" hidden>Xem kết quả ngay (chấm sơ bộ, không cần AI)</button>
+            @* Câu trả lời: viền cam + nhãn "Đang ghi âm" khi micro đang nghe (CSS :has(.status-tag.is-listening)) *@
+            <section class="room-answer" aria-label="Câu trả lời của bạn">
+                <div class="room-answer__head">
+                    <span class="room-answer__rec">Đang ghi âm</span>
+                    <span class="room-answer__label">Câu trả lời của bạn</span>
+                    <span class="voice-level" id="voice-level" hidden></span>
                 </div>
+                <div class="transcript-text" id="transcript-text">Câu trả lời của bạn sẽ hiện ở đây.</div>
+                <div class="transcript-meta" id="transcript-meta" hidden></div>
+                <textarea class="answer-input" id="answer-input" rows="5" maxlength="2000" hidden
+                          placeholder="Gõ câu trả lời của bạn..." aria-label="Gõ câu trả lời"></textarea>
+                <div class="wave" id="room-wave" aria-hidden="true" hidden></div>
+                <p class="volume-hint" id="volume-hint" role="status" hidden>Bạn đang nói hơi nhỏ. Hãy nói to và rõ hơn để người phỏng vấn nghe được.</p>
+                <button class="room-btn room-btn--ghost room-btn--small" id="btn-clear-answer" type="button" hidden>
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Xoá, nói lại
+                </button>
+            </section>
 
-                @if (Model.IsLive)
-                {
-                    <p class="tips">Thực chiến: hết @Model.ThinkSeconds giây suy nghĩ micro tự bật, nói một lần, tối đa @(Model.MaxAnswerSeconds / 60) phút; hết giờ tự gửi. Không xoá, không sửa, nghe lại câu hỏi @Model.MaxReplays lần.</p>
-                }
-                else
-                {
-                    <p class="tips">Mẹo: nói chậm, rõ; trả lời trong khoảng 1–2 phút.</p>
-                }
-            </main>
+            <div class="last-answer" id="last-answer" hidden></div>
 
-            @* Xác nhận dừng buổi *@
-            <div class="modal-overlay" id="stop-modal" role="dialog" aria-modal="true" aria-labelledby="stop-modal-title">
-                <div class="modal-box">
-                    <h2 class="modal-title" id="stop-modal-title">Dừng buổi phỏng vấn?</h2>
-                    <p class="modal-desc">Bạn đã trả lời <span id="answered-count">@Model.AnsweredCount</span> / @Model.TotalQuestions câu. Các câu đã trả lời vẫn được chấm điểm và lưu vào lịch sử.</p>
-                    <div class="modal-actions">
-                        <button class="room-btn room-btn--ghost" id="btn-resume">Tiếp tục phỏng vấn</button>
-                        <button class="room-btn room-btn--danger" id="btn-finish" type="button">Dừng và xem kết quả</button>
-                    </div>
-                </div>
+            <div class="room-dock">
+                @* JS đổi chữ qua lastChild: chữ phải là nút con cuối cùng *@
+                <button class="room-mic" id="btn-speak" type="button"><span class="room-mic__icon" aria-hidden="true"><i class="fa-solid fa-microphone"></i></span> Bấm để nói</button>
+                <button class="room-btn room-btn--soft" id="btn-type" type="button" hidden="@Model.IsLive">
+                    <i class="fa-regular fa-keyboard" aria-hidden="true"></i> Gõ câu trả lời
+                </button>
+                <button class="room-btn room-btn--ghost" id="btn-skip" type="button">@(Model.IsFollowUp ? "Bỏ qua câu hỏi thêm" : Model.IsLive ? "Bỏ qua (tính Sai)" : "Bỏ qua câu này")</button>
+                <button class="room-btn room-btn--primary" id="btn-send" type="button" hidden>Gửi câu trả lời</button>
             </div>
 
-            @* Kiểm tra micro trước câu trả lời đầu tiên *@
-            <div class="modal-overlay" id="mic-check" role="dialog" aria-modal="true" aria-labelledby="mic-check-title" style="@micCheckStyle">
-                <div class="modal-box">
-                    <h2 class="modal-title" id="mic-check-title">Kiểm tra micro</h2>
-                    <p class="modal-desc">Bấm nút bên dưới rồi nói thử: <strong>"Xin chào, tôi sẵn sàng phỏng vấn"</strong>.</p>
-                    <p class="browser-warning" id="browser-warning" hidden></p>
-                    <div class="wave" id="mic-wave" aria-hidden="true"></div>
-                    <div class="mic-test-box" id="mic-test-text">Chữ bạn nói sẽ hiện ở đây.</div>
-                    <p class="mic-test-status" id="mic-test-status"></p>
-                    <p class="mic-level" id="mic-level" hidden></p>
-                    <button class="room-btn room-btn--ghost" id="btn-mic-test" type="button">Bấm để nói thử</button>
-                    <div class="modal-actions">
-                        <button class="room-btn room-btn--ghost" id="btn-mic-skip" type="button" hidden="@Model.IsLive">Bỏ qua, tôi sẽ gõ chữ</button>
-                        <button class="room-btn room-btn--primary" id="btn-mic-ok" type="button">Vào phỏng vấn</button>
-                    </div>
-                </div>
+            <p class="helper-text" id="room-message" hidden></p>
+
+            @* Hiện khi AI chấm lỗi *@
+            <div class="score-retry">
+                <button class="room-btn room-btn--primary" id="btn-retry-score" type="button" hidden>Chấm lại</button>
+                <button class="room-btn room-btn--soft" id="btn-fallback-score" type="button" hidden>Xem kết quả ngay (chấm sơ bộ)</button>
             </div>
 
+            @if (Model.IsLive)
+            {
+                <p class="room-tips">Thực chiến: hết @Model.ThinkSeconds giây suy nghĩ micro tự bật, nói một lần, tối đa @(Model.MaxAnswerSeconds / 60) phút; hết giờ tự gửi. Không xoá, không sửa, nghe lại câu hỏi @Model.MaxReplays lần.</p>
+            }
+            else
+            {
+                <p class="room-tips">Mẹo: nói chậm, rõ; trả lời trong khoảng 1–2 phút.</p>
+            }
+        </main>
+
+        @* Xác nhận dừng buổi *@
+        <div class="room-modal" id="stop-modal" role="dialog" aria-modal="true" aria-labelledby="stop-modal-title">
+            <div class="room-modal__box">
+                <h2 class="room-modal__title" id="stop-modal-title">Dừng buổi phỏng vấn?</h2>
+                <p class="room-modal__desc">Bạn đã trả lời <span id="answered-count">@Model.AnsweredCount</span> / @Model.TotalQuestions câu. Các câu đã trả lời vẫn được chấm điểm và lưu vào lịch sử.</p>
+                <div class="room-modal__actions">
+                    <button class="room-btn room-btn--soft" id="btn-resume" type="button">Tiếp tục phỏng vấn</button>
+                    <button class="room-btn room-btn--danger" id="btn-finish" type="button">Dừng và xem kết quả</button>
+                </div>
+            </div>
+        </div>
+
+        @* Kiểm tra micro trước câu trả lời đầu tiên *@
+        <div class="room-modal" id="mic-check" role="dialog" aria-modal="true" aria-labelledby="mic-check-title" style="@micCheckStyle">
+            <div class="room-modal__box">
+                <span class="room-modal__icon" aria-hidden="true"><i class="fa-solid fa-microphone"></i></span>
+                <h2 class="room-modal__title" id="mic-check-title">Kiểm tra micro</h2>
+                <p class="room-modal__desc">Bấm nút bên dưới rồi nói thử: <strong>"Xin chào, tôi sẵn sàng phỏng vấn"</strong>.</p>
+                <p class="browser-warning" id="browser-warning" hidden></p>
+                <div class="wave" id="mic-wave" aria-hidden="true"></div>
+                <div class="mic-test-box" id="mic-test-text">Chữ bạn nói sẽ hiện ở đây.</div>
+                <p class="mic-test-status" id="mic-test-status"></p>
+                <p class="mic-level" id="mic-level" hidden></p>
+                <button class="room-btn room-btn--soft" id="btn-mic-test" type="button">Bấm để nói thử</button>
+                <div class="room-modal__actions">
+                    <button class="room-btn room-btn--ghost" id="btn-mic-skip" type="button" hidden="@Model.IsLive">Bỏ qua, tôi sẽ gõ chữ</button>
+                    <button class="room-btn room-btn--primary" id="btn-mic-ok" type="button">Vào phỏng vấn</button>
+                </div>
+            </div>
         </div>
     </div>
     <partial name="Partials/_Notify" />
@@ -178,6 +166,5 @@
     <script src="~/js/AudioRecorder.js" asp-append-version="true"></script>
     <script src="~/js/InterviewRoom.js" asp-append-version="true"></script>
     <script src="~/js/ScoringOverlay.js" asp-append-version="true"></script>
-
 </body>
 </html>

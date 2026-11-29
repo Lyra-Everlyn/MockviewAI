@@ -1,7 +1,9 @@
 ﻿using MockviewAI.Models.Entities;
 using MockviewAI.Models.ViewModels;
 using MockviewAI.Repositories.Interfaces;
+using MockviewAI.Services.Admin;
 using MockviewAI.Services.FileStorage.Interfaces;
+using MockviewAI.Services.InterviewQuestions;
 using MockviewAI.Services.SessionHistory;
 
 namespace MockviewAI.Services.Profiles
@@ -13,8 +15,6 @@ namespace MockviewAI.Services.Profiles
     public class ProfileService : IProfileService
     {
         #region Fields
-        private const int RecentSessionCount = 3;
-
         /// <summary>Mã tình trạng tốt nghiệp (lưu trong DB) -> chữ hiển thị.</summary>
         private static readonly Dictionary<string, string> StatusTexts = new()
         {
@@ -45,6 +45,9 @@ namespace MockviewAI.Services.Profiles
             if (user == null) return null;
 
             string fullName = FullName(user);
+            var journey = await _history.GetJourneyStatsAsync(email);
+            var memberSince = VietnamTime.FromUtc(user.CreateAt);
+
             return new ProfileViewModel
             {
                 FullName = fullName,
@@ -53,7 +56,12 @@ namespace MockviewAI.Services.Profiles
                 Major = user.Major ?? string.Empty,
                 TargetPosition = user.TargetPosition ?? string.Empty,
                 ExperienceLevel = user.ExperienceLevel ?? string.Empty,
-                RecentSessions = await _history.GetHistoryAsync(email, RecentSessionCount)
+                MemberSince = memberSince,
+                DaysWithUs = Math.Max(1, (VietnamTime.Today - memberSince.Date).Days + 1),
+                CurrentLoginAt = VietnamTime.FromUtc(user.LastLoginAt),
+                TotalSessions = journey.TotalSessions,
+                AnsweredQuestions = journey.AnsweredQuestions,
+                StreakDays = journey.StreakDays
             };
         }
         #endregion
@@ -95,7 +103,7 @@ namespace MockviewAI.Services.Profiles
             user.FirstName = (model.FirstName ?? "").Trim();
             user.LastName = (model.LastName ?? "").Trim();
             user.Major = (model.Major ?? "").Trim();
-            user.TargetPosition = (model.TargetPosition ?? "").Trim();
+            user.TargetPosition = ResolveTargetPosition(model.TargetPosition, user.TargetPosition);
             user.GraduationStatus = (model.GraduationStatus ?? "").Trim();
             user.ExperienceLevel = (model.ExperienceLevel ?? "").Trim();
             user.UpdateAt = DateTime.UtcNow;
@@ -111,6 +119,17 @@ namespace MockviewAI.Services.Profiles
         #endregion
 
         #region Helpers
+        /// <summary>
+        /// [IT-ROLES] Chỉ nhận tên một trong 15 vị trí, chuỗi rỗng, hoặc giữ nguyên giá trị cũ gõ tay trước đây.
+        /// Giá trị lạ khác (sửa form bằng tay) bị bỏ qua, hồ sơ giữ giá trị hiện tại.
+        /// </summary>
+        private static string ResolveTargetPosition(string? submitted, string? current)
+        {
+            var value = (submitted ?? string.Empty).Trim();
+            if (value.Length == 0 || ItRoleCatalog.FindByName(value) != null || value == current?.Trim()) return value;
+            return current ?? string.Empty;
+        }
+
         /// <summary>
         /// Xoá ảnh cũ trên Cloudinary (ảnh Google thì bỏ qua). Tách publicId từ URL:
         /// .../upload/v123456/MockviewAI/Avatars/abc.jpg -> MockviewAI/Avatars/abc.

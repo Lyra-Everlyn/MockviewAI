@@ -1,8 +1,9 @@
 ﻿//#region VerifyCode
 /// <summary>
 /// [AUTH] 
-// Ô nhập mã OTP 6 số (xác thực đăng ký, khôi phục mật khẩu): tự nhảy ô, dán cả mã, phím mũi tên / Backspace,
+/// Ô nhập mã OTP 6 số (xác thực đăng ký, khôi phục mật khẩu): tự nhảy ô, dán cả mã, phím mũi tên / Backspace,
 /// ghép mã vào input ẩn #finalCode trước khi gửi. Màn hình chờ do _SubmitLoading.js lo.
+/// Nút "Gửi lại mã" (#otpResend): đếm ngược 60 giây, gọi data-resend-url, mã mới thay mã cũ.
 /// </summary>
 //#endregion
 document.addEventListener('DOMContentLoaded', () => {
@@ -96,5 +97,80 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         finalCode.value = code;
     });
+    //#endregion
+
+    //#region Gửi lại mã
+    const resend = document.getElementById('otpResend');
+    const btnResend = document.getElementById('btnResend');
+    if (!resend || !btnResend) return;
+
+    const RESEND_SECONDS = 60;
+    const resendLabel = document.getElementById('resendLabel');
+    const resendStatus = document.getElementById('otpResendStatus');
+    const restartLink = document.getElementById('resendRestart');
+    const token = form.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
+    let countdown = null;
+
+    const showStatus = (text, kind) => {
+        resendStatus.textContent = text;
+        resendStatus.className = 'otp-resend__status' + (kind ? ' is-' + kind : '');
+        resendStatus.hidden = !text;
+    };
+
+    // Mã vừa được gửi khi vào trang: chờ đủ 60 giây mới cho gửi lại
+    const startCountdown = () => {
+        let left = RESEND_SECONDS;
+        btnResend.disabled = true;
+        resendLabel.textContent = `Gửi lại sau ${left} giây`;
+        clearInterval(countdown);
+        countdown = setInterval(() => {
+            left -= 1;
+            if (left > 0) {
+                resendLabel.textContent = `Gửi lại sau ${left} giây`;
+                return;
+            }
+            clearInterval(countdown);
+            btnResend.disabled = false;
+            resendLabel.textContent = 'Gửi lại mã';
+        }, 1000);
+    };
+
+    btnResend.addEventListener('click', async () => {
+        btnResend.disabled = true;
+        resendLabel.textContent = 'Đang gửi...';
+        showStatus('', null);
+        try {
+            const body = new FormData();
+            body.append('email', resend.dataset.email || '');
+            body.append('__RequestVerificationToken', token);
+            const response = await fetch(resend.dataset.resendUrl, { method: 'POST', body, credentials: 'same-origin' });
+            if (response.status === 429) throw new Error('Bạn thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.');
+            const result = await response.json();
+
+            if (result.success) {
+                inputs.forEach(input => { input.value = ''; });
+                clearMessage();
+                focusInput(0);
+                showStatus(result.message, 'success');
+                startCountdown();
+                return;
+            }
+            showStatus(result.message, 'error');
+            if (result.expired && restartLink) {
+                btnResend.hidden = true;
+                restartLink.hidden = false;
+                return;
+            }
+            startCountdown();
+        } catch (error) {
+            // Lỗi mạng / phản hồi không phải JSON thì báo chung; lỗi 429 dùng câu đã soạn ở trên
+            const known = error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError);
+            showStatus(known ? error.message : 'Không gửi được mã. Vui lòng thử lại.', 'error');
+            btnResend.disabled = false;
+            resendLabel.textContent = 'Gửi lại mã';
+        }
+    });
+
+    startCountdown();
     //#endregion
 });

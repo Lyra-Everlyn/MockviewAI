@@ -5,6 +5,7 @@ using MockviewAI.Models.ViewModels;
 using MockviewAI.Repositories.Interfaces;
 using MockviewAI.Services.Ai;
 using MockviewAI.Services.Ai.Interfaces;
+using MockviewAI.Services.Interviews;
 
 namespace MockviewAI.Services.Interviews.Results
 {
@@ -45,7 +46,7 @@ namespace MockviewAI.Services.Interviews.Results
                 QuietPercent = voiced.Count > 0 ? (int)Math.Round(voiced.Average(a => a.QuietRatio!.Value) * 100) : null,
                 ToneLabel = VoiceMetrics.ToneLabel(tones.Count > 0 ? tones.Average() : null),
                 Position = session.Position,
-                InterviewerName = QuestionBank.Interviewers[session.Interviewer].Name,
+                InterviewerName = InterviewerCatalog.Get(session.Interviewer).Name,
                 StartedAt = session.StartedAt.ToLocalTime(),
                 QuestionCount = session.QuestionCount,
                 HasScore = session.TotalScore != null,

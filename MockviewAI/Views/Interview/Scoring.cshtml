@@ -1,0 +1,61 @@
+@* 
+    [AI-SCORING] 
+    Trang chờ chấm điểm: mở khi buổi đã trả lời xong nhưng AI đang bận (thường do tải lại trang).
+    InterviewScoring.js tự chấm lại bằng AI theo đếm ngược; người dùng vẫn chọn được "Chấm lại" hoặc chấm sơ bộ. 
+*@
+
+@model int
+@{
+    Layout = null;
+    ViewData["ActiveNav"] = "practice";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đang chấm điểm - MockviewAI</title>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/InterviewRoom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ScoringOverlay.css" asp-append-version="true" />
+
+    <partial name="Partials/_ThemeHead" />
+</head>
+<body class="app-layout interview-room-page">
+    <div class="app-layout__content">
+        <header class="room-bar">
+            <span class="room-bar__brand">Mockview<span>AI</span></span>
+        </header>
+
+        <main class="scoring-page" id="scoring-page" data-session-id="@Model">
+            @Html.AntiForgeryToken()
+            <section class="room-card scoring-card" aria-labelledby="scoring-title">
+                <span class="scoring-card__icon" aria-hidden="true"><i class="fa-solid fa-hourglass-half"></i></span>
+                <h1 id="scoring-title">Đang chấm điểm</h1>
+                <span class="scoring-card__saved"><i class="fa-solid fa-check" aria-hidden="true"></i> Câu trả lời của bạn đã được lưu</span>
+                <p class="scoring-card__lead">Hệ thống đang chờ AI chấm điểm. Bạn không cần làm lại buổi phỏng vấn.</p>
+
+                @* InterviewScoring.js ghi đếm ngược tự chấm lại vào đây *@
+                <p class="helper-text" id="room-message" role="status">@ViewData["ScoreMessage"]</p>
+
+                <div class="score-retry">
+                    <button class="button button--primary button--icon" id="btn-retry-score" type="button">
+                        <span class="button__icon" aria-hidden="true"><i class="fa-solid fa-rotate-right"></i></span>
+                        <span>Chấm lại</span>
+                    </button>
+                    <button class="button button--secondary" id="btn-fallback-score" type="button">Xem kết quả ngay (chấm sơ bộ)</button>
+                </div>
+
+                <p class="scoring-card__note"><strong>Chấm sơ bộ</strong> không dùng AI: hệ thống so câu trả lời với các ý chính trong bộ đề. Nhanh hơn, nhưng câu trả lời theo hướng “Đặc biệt” có thể chưa được nhận ra.</p>
+            </section>
+        </main>
+    </div>
+    <partial name="Partials/_Notify" />
+    <script src="~/js/InterviewScoring.js" asp-append-version="true"></script>
+    <script src="~/js/ScoringOverlay.js" asp-append-version="true"></script>
+</body>
+</html>

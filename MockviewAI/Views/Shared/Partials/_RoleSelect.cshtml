@@ -1,0 +1,27 @@
+@* 
+    [IT-ROLES] 
+    Ô chọn vị trí ứng tuyển: 15 vị trí chia nhóm như trang Tạo buổi. Giá trị cũ gõ tay (không có trong danh sách) vẫn giữ làm một lựa chọn.
+*@
+
+@model MockviewAI.Models.ViewModels.RoleSelectViewModel
+@using MockviewAI.Services.InterviewQuestions
+@{
+    var selected = Model.Selected?.Trim() ?? string.Empty;
+    var isLegacy = selected.Length > 0 && ItRoleCatalog.FindByName(selected) == null;
+}
+<select class="form-control" id="@Model.Id" name="@Model.Name" required="@Model.Required">
+    <option value="" disabled="@Model.Required" selected="@(selected.Length == 0)">@(Model.Required ? "Chọn vị trí" : "Chưa chọn")</option>
+    @if (isLegacy)
+    {
+        <option value="@selected" selected>@selected (đã nhập trước đây)</option>
+    }
+    @foreach (var group in ItRoleCatalog.Groups)
+    {
+        <optgroup label="@group.Key">
+            @foreach (var role in group)
+            {
+                <option value="@role.Name" selected="@(role.Name == selected)">@role.Name</option>
+            }
+        </optgroup>
+    }
+</select>
