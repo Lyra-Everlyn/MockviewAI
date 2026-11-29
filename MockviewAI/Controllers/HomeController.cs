@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +9,7 @@ using MockviewAI.Services.SessionHistory;
 namespace MockviewAI.Controllers
 {
     /// <summary>
-    /// [HOME] Trang chủ, trang pháp lý, lịch sử luyện tập, xem lại hội thoại, góp ý và trang lỗi.
+    /// [HOME] Trang chủ, trang pháp lý, lịch sử luyện tập, xem lại hội thoại và góp ý.
     /// </summary>
     public class HomeController : Controller
     {
@@ -125,17 +124,5 @@ namespace MockviewAI.Controllers
         }
         #endregion
 
-        #region Lỗi
-        /// <summary>
-        /// [KHÔNG DÙNG] [SYSTEM] 
-        /// Trang lỗi mặc định của template.
-        /// Pipeline không còn UseExceptionHandler: ErrorHandlingMiddleware tự trả JSON / trang HTML lỗi nên action này không được gọi.
-        /// </summary>
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-        #endregion
     }
 }

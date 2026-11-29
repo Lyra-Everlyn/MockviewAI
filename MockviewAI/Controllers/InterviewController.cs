@@ -50,9 +50,9 @@ namespace MockviewAI.Controllers
 
         #region Tạo buổi
         [HttpGet]
-        public IActionResult Create()
+        public IActionResult Create(string? mode)
         {
-            return View();
+            return View(_interviewService.GetCreateOptions(mode));
         }
 
         /// <summary>

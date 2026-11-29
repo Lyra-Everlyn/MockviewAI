@@ -1,5 +1,6 @@
 using MockviewAI.Models.InterviewQuestions;
 using MockviewAI.Services.InterviewQuestions.Interfaces;
+using MockviewAI.Services.Interviews;
 
 namespace MockviewAI.Services.InterviewQuestions
 {
@@ -39,6 +40,6 @@ namespace MockviewAI.Services.InterviewQuestions
         /// và file question-bank.it-roles chưa có câu riêng -> phải nhờ AI soạn câu kỹ thuật theo vị trí.
         /// </summary>
         public static bool NeedsAiTechQuestions(this IQuestionBankStore bank, ItRole role) =>
-            !role.HasTechBank && !bank.ForInterview("nam", role.Key).Any(q => !q.IsIntro);
+            !role.HasTechBank && !bank.ForInterview(InterviewerCatalog.TechLeadKey, role.Key).Any(q => !q.IsIntro);
     }
 }

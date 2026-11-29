@@ -3,6 +3,7 @@ using System.Text.Json;
 using MockviewAI.Services.Ai;
 using MockviewAI.Models.CvQuestions;
 using MockviewAI.Services.CvQuestions.Interfaces;
+using MockviewAI.Services.Interviews;
 
 namespace MockviewAI.Services.CvQuestions.Implementations
 {
@@ -22,21 +23,21 @@ namespace MockviewAI.Services.CvQuestions.Implementations
         /// <summary>Góc hỏi theo vai người phỏng vấn (đúng vai như bộ đề: Linh = HR, Nam = Tech Lead, An = PM).</summary>
         private static readonly Dictionary<string, (string Focus, string[] Angles)> Personas = new()
         {
-            ["nam"] = ("Tech Lead: hỏi về cách làm kỹ thuật của chính ứng viên, nhưng chấm sự hiểu chứ không chấm tên công nghệ.", new[]
+            [InterviewerCatalog.TechLeadKey] = ("Tech Lead: hỏi về cách làm kỹ thuật của chính ứng viên, nhưng chấm sự hiểu chứ không chấm tên công nghệ.", new[]
             {
                 "Cơ chế: phần ứng viên làm hoạt động thế nào, dữ liệu đi qua những bước nào",
                 "Lý do và đánh đổi: vì sao chọn cách đó, cách khác là gì, mất gì được gì",
                 "Tình huống mở rộng: nếu yêu cầu đổi (thêm vai trò, dữ liệu tăng gấp 10, thêm tính năng) thì sửa chỗ nào, vì sao",
                 "Sự cố: lỗi khó nhất gặp ở phần đó, tìm ra nguyên nhân bằng cách nào, sửa ra sao"
             }),
-            ["linh"] = ("HR: hỏi về quá trình làm, vai trò, khó khăn, cách học và giải thích cho người không chuyên. KHÔNG hỏi chi tiết kỹ thuật sâu.", new[]
+            [InterviewerCatalog.HrKey] = ("HR: hỏi về quá trình làm, vai trò, khó khăn, cách học và giải thích cho người không chuyên. KHÔNG hỏi chi tiết kỹ thuật sâu.", new[]
             {
                 "Giải thích cho người không chuyên: kể lại sản phẩm / phần mình làm sao cho người ngoài ngành hiểu",
                 "Khó khăn và bài học: lúc nào bế tắc nhất trong dự án / công việc đó, vượt qua thế nào, học được gì",
                 "Động lực và tự học: vì sao làm việc đó, tự học thêm điều gì để làm được",
                 "Đóng góp thật: phần nào chính tay bạn làm, phần nào nhờ hướng dẫn hay tài liệu, bạn tự đánh giá kết quả ra sao"
             }),
-            ["an"] = ("PM: hỏi về phạm vi, ưu tiên, kế hoạch, thay đổi yêu cầu, rủi ro và phối hợp trong chính dự án đó. KHÔNG hỏi chi tiết code.", new[]
+            [InterviewerCatalog.ManagerKey] = ("PM: hỏi về phạm vi, ưu tiên, kế hoạch, thay đổi yêu cầu, rủi ro và phối hợp trong chính dự án đó. KHÔNG hỏi chi tiết code.", new[]
             {
                 "Phạm vi và ưu tiên: dự án có những phần nào, làm phần nào trước, vì sao",
                 "Kế hoạch và tiến độ: chia việc, ước lượng thời gian thế nào, trễ thì xử lý ra sao",
@@ -108,8 +109,8 @@ namespace MockviewAI.Services.CvQuestions.Implementations
 
         private static string BuildCvPrompt(CvQuestionContext ctx, int count, IReadOnlyList<string>? fixNotes)
         {
-            var persona = Personas.TryGetValue(ctx.InterviewerKey, out var p) ? p : Personas["nam"];
-            string who = QuestionBank.Interviewers.TryGetValue(ctx.InterviewerKey, out var info) ? $"{info.Name} ({info.Role})" : ctx.InterviewerKey;
+            var persona = Personas.TryGetValue(ctx.InterviewerKey, out var p) ? p : Personas[InterviewerCatalog.TechLeadKey];
+            string who = InterviewerCatalog.Find(ctx.InterviewerKey) is { } info ? $"{info.Name} ({info.Role})" : ctx.InterviewerKey;
             // Xáo thứ tự góc hỏi mỗi lần soạn -> các buổi của cùng một CV ít lặp câu
             var angles = persona.Angles.OrderBy(_ => Random.Shared.Next()).ToList();
 
@@ -213,7 +214,7 @@ namespace MockviewAI.Services.CvQuestions.Implementations
                 // bớt token đầu vào vì Groq miễn phí giới hạn token / phút và báo 413 khi duyệt 6 câu cùng lúc (đo 27/11)
                 corePoints = d.Question.CorePoints.Select(c => c.Text)
             });
-            string role = QuestionBank.Interviewers.TryGetValue(ctx.InterviewerKey, out var info) ? info.Role : ctx.InterviewerKey;
+            string role = InterviewerCatalog.Find(ctx.InterviewerKey)?.Role ?? ctx.InterviewerKey;
             string focus = Personas.TryGetValue(ctx.InterviewerKey, out var p) ? p.Focus : string.Empty;
 
             var sb = new StringBuilder();

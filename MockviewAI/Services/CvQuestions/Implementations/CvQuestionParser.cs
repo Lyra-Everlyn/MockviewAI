@@ -17,6 +17,8 @@ namespace MockviewAI.Services.CvQuestions.Implementations
         #region Fields
         private const int MaxTextChars = 300;
         private const int MaxKeywordChars = 40;
+        /// <summary>Dấu hiệu nhận biết là một cụm câu ngắn, dài hơn từ khoá; cắt ở 40 ký tự làm đứt chữ giữa chừng.</summary>
+        private const int MaxSignalChars = 120;
         private const int MaxListItems = 10;
 
         private static readonly Regex CodeFence = new(@"^```(?:json)?\s*|\s*```$", RegexOptions.Compiled);
@@ -129,7 +131,7 @@ namespace MockviewAI.Services.CvQuestions.Implementations
                 Id = IdOr(p.Id, i == 0 ? "chuan" : "vong" + i),
                 Category = (p.Category ?? string.Empty).Trim().ToLowerInvariant(),
                 Summary = Clip(p.Summary, MaxTextChars),
-                Signals = Words(p.Signals),
+                Signals = Phrases(p.Signals),
                 CoversCorePoints = (p.CoversCorePoints ?? new()).Select(id => (id ?? string.Empty).Trim()).Where(id => id.Length > 0).Distinct().ToList()
             }).ToList();
 
@@ -138,7 +140,7 @@ namespace MockviewAI.Services.CvQuestions.Implementations
                 Id = IdOr(m.Id, "loi" + (i + 1)),
                 Summary = Clip(m.Summary, MaxTextChars),
                 Why = Clip(m.Why, MaxTextChars),
-                Signals = Words(m.Signals)
+                Signals = Phrases(m.Signals)
             }).Where(m => m.Summary.Length > 0).Take(3).ToList();
 
             return new CvQuestionDraft
@@ -168,6 +170,11 @@ namespace MockviewAI.Services.CvQuestions.Implementations
             (items ?? new()).Select(w => Clip(w, MaxKeywordChars)).Where(w => w.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxListItems).ToList();
 
+        /// <summary>Cụm dấu hiệu nhận biết: quá dài thì cắt ở ranh giới từ, không cắt giữa chữ.</summary>
+        private static List<string> Phrases(List<string>? items) =>
+            (items ?? new()).Select(w => ClipAtWord(w, MaxSignalChars)).Where(w => w.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxListItems).ToList();
+
         /// <summary>Mã ngắn gọn (chữ, số, _ -), sai thì dùng mã mặc định.</summary>
         private static string IdOr(string? id, string fallback)
         {
@@ -179,6 +186,14 @@ namespace MockviewAI.Services.CvQuestions.Implementations
         {
             var t = (text ?? string.Empty).Trim();
             return t.Length <= max ? t : t[..max];
+        }
+
+        private static string ClipAtWord(string? text, int max)
+        {
+            var t = (text ?? string.Empty).Trim();
+            if (t.Length <= max) return t;
+            int cut = t.LastIndexOf(' ', max);
+            return (cut > 0 ? t[..cut] : t[..max]).TrimEnd(',', ';', ' ');
         }
         #endregion
     }

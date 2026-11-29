@@ -1,12 +1,11 @@
+@model MockviewAI.Models.ViewModels.InterviewCreateViewModel
 @using System.Security.Claims
 @using MockviewAI.Models
 @using MockviewAI.Services.CvParser
-@using MockviewAI.Services.InterviewQuestions
+@using MockviewAI.Services.Interviews
 @inject Microsoft.Extensions.Options.IOptions<CvOptions> CvOpts
-@inject MockviewAI.Services.InterviewQuestions.Interfaces.IQuestionBankStore Bank
 @{
     Layout = null;
-    var startLive = Context.Request.Query["mode"] == InterviewModes.Live;
     ViewData["ActiveNav"] = "practice";
     var cvMeta = new MockviewAI.Models.ViewModels.CvPageViewModel
     {
@@ -15,13 +14,7 @@
         KeepDays = Math.Clamp(CvOpts.Value.BrowserKeepDays, 1, 365)
     };
 
-    // Ba người phỏng vấn: mã gửi lên form, tên, vai trò, phạm vi câu hỏi
-    var interviewers = new[]
-    {
-        (Key: "linh", Name: "Linh", Role: "Chuyên viên tuyển dụng (HR)", Detail: "Giới thiệu bản thân, động lực, làm việc nhóm."),
-        (Key: "nam", Name: "Nam", Role: "Trưởng nhóm kỹ thuật (Tech Lead)", Detail: "Chuyên môn theo vị trí: lập trình, kiểm thử, phân tích."),
-        (Key: "an", Name: "An", Role: "Quản lý dự án (Project Manager)", Detail: "Deadline, ưu tiên công việc, xử lý tình huống.")
-    };
+    var defaultInterviewer = InterviewerCatalog.Get(InterviewerCatalog.HrKey);
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -59,10 +52,10 @@
                         </div>
                         <fieldset class="interview-create-people">
                             <legend class="visually-hidden">Chọn người phỏng vấn</legend>
-                            @foreach (var person in interviewers)
+                            @foreach (var person in InterviewerCatalog.All)
                             {
                                 <label class="interview-create-person interview-create-person--@person.Key">
-                                    <input type="radio" name="interviewer" value="@person.Key" data-name="@person.Name" data-role="@person.Role" checked="@(person.Key == "linh")" />
+                                    <input type="radio" name="interviewer" value="@person.Key" data-name="@person.Name" data-role="@person.Role" checked="@(person.Key == defaultInterviewer.Key)" />
                                     <span class="interview-create-person__who">
                                         <span class="interview-create-avatar" aria-hidden="true">@person.Name[0]</span>
                                         <span>
@@ -70,7 +63,7 @@
                                             <small class="interview-create-person__role">@person.Role</small>
                                         </span>
                                     </span>
-                                    <span class="interview-create-person__detail">@person.Detail</span>
+                                    <span class="interview-create-person__detail">@person.Focus</span>
                                     <span class="interview-create-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
                                 </label>
                             }
@@ -109,23 +102,23 @@
                     <section class="interview-create-section" aria-labelledby="position-heading">
                         <div class="interview-create-section__head">
                             <h2 id="position-heading">Vị trí ứng tuyển</h2>
-                            <small>@ItRoleCatalog.All.Count vị trí ngành IT</small>
+                            <small>@Model.RoleCount vị trí ngành IT</small>
                         </div>
                         @* [IT-ROLES] Có CV thì JS gọi /Interview/SuggestRole, chọn sẵn vị trí gợi ý và gắn nhãn "Gợi ý" *@
                         <p class="interview-create-note interview-create-note--info" id="roleSuggestHint" aria-live="polite" hidden></p>
                         <fieldset class="interview-create-groups">
                             <legend class="visually-hidden">Chọn vị trí ứng tuyển</legend>
-                            @foreach (var group in ItRoleCatalog.Groups)
+                            @foreach (var group in Model.RoleGroups)
                             {
-                                <div class="interview-create-group" role="group" aria-label="@group.Key">
-                                    <span class="interview-create-group__name">@group.Key</span>
+                                <div class="interview-create-group" role="group" aria-label="@group.Name">
+                                    <span class="interview-create-group__name">@group.Name</span>
                                     <div class="interview-create-group__roles">
-                                        @foreach (var role in group)
+                                        @foreach (var role in group.Roles)
                                         {
                                             <label class="interview-create-role">
                                                 <input type="radio" name="position" value="@role.Key" data-name="@role.Name"
-                                                       data-ai-tech="@(QuestionBankStoreExtensions.NeedsAiTechQuestions(Bank, role) ? "1" : "0")"
-                                                       checked="@(role.Key == "developer")" />
+                                                       data-ai-tech="@(role.NeedsAiTechQuestions ? "1" : "0")"
+                                                       checked="@(role.Key == Model.DefaultRoleKey)" />
                                                 <span>@role.Name</span>
                                                 <span class="interview-create-role__suggest" hidden>Gợi ý</span>
                                             </label>
@@ -143,13 +136,13 @@
                         <fieldset class="interview-create-modes">
                             <legend class="visually-hidden">Chọn chế độ phỏng vấn</legend>
                             <label class="interview-create-mode">
-                                <input type="radio" name="mode" value="@InterviewModes.Practice" checked="@(!startLive)" />
+                                <input type="radio" name="mode" value="@InterviewModes.Practice" checked="@(!Model.StartLive)" />
                                 <strong>Luyện tập</strong>
                                 <span>Được nói lại, gõ chữ và nghe lại câu hỏi.</span>
                                 <span class="interview-create-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
                             </label>
                             <label class="interview-create-mode">
-                                <input type="radio" name="mode" value="@InterviewModes.Live" checked="@startLive" />
+                                <input type="radio" name="mode" value="@InterviewModes.Live" checked="@Model.StartLive" />
                                 <strong>Thực chiến</strong>
                                 <span>@InterviewModes.LiveThinkSeconds giây suy nghĩ, tối đa @(InterviewModes.LiveMaxAnswerSeconds / 60) phút mỗi câu, không sửa lại.</span>
                                 <span class="interview-create-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
@@ -179,11 +172,11 @@
 
                 <aside class="interview-create-summary" aria-labelledby="summary-heading">
                     <h2 id="summary-heading">Buổi của bạn</h2>
-                    <div class="interview-create-summary__who interview-create-person--linh" id="summaryWho">
-                        <span class="interview-create-avatar" id="summaryAvatar" aria-hidden="true">L</span>
+                    <div class="interview-create-summary__who interview-create-person--@defaultInterviewer.Key" id="summaryWho">
+                        <span class="interview-create-avatar" id="summaryAvatar" aria-hidden="true">@defaultInterviewer.Name[0]</span>
                         <span>
-                            <strong id="summaryName">Linh</strong>
-                            <small id="summaryRole">Chuyên viên tuyển dụng (HR)</small>
+                            <strong id="summaryName">@defaultInterviewer.Name</strong>
+                            <small id="summaryRole">@defaultInterviewer.Role</small>
                         </span>
                     </div>
                     <dl class="interview-create-summary__rows" aria-live="polite">

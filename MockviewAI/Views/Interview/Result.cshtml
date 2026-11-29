@@ -1,4 +1,5 @@
 @model MockviewAI.Models.ViewModels.SessionResultViewModel
+@using MockviewAI.Services.Interviews
 @using MockviewAI.Models.Ai
 @{
     Layout = null;
@@ -6,13 +7,7 @@
     ViewData["ActiveNav"] = "practice";
 
     var detailUrl = $"/Home/InterviewDetail/{Model.SessionId}";
-    var interviewerRole = Model.InterviewerName switch
-    {
-        "Linh" => "HR",
-        "Nam" => "Tech Lead",
-        "An" => "Project Manager",
-        _ => string.Empty
-    };
+    var interviewerRole = InterviewerCatalog.FindByName(Model.InterviewerName)?.ShortRole ?? string.Empty;
 
     var hasAnxiety = Model.AnxietyIndicator > 0;
     var anxietyChange = Model.PreviousAnxietyIndicator > 0

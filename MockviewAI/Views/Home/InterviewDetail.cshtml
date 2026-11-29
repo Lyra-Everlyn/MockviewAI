@@ -1,18 +1,14 @@
 @model MockviewAI.Models.ViewModels.InterviewDetailViewModel
+@using MockviewAI.Services.Interviews
 @{
     Layout = null;
     ViewData["Title"] = "Xem lại từng câu";
     ViewData["ActiveNav"] = "history";
     var m = Model;
-    var faceKey = m.InterviewerName switch { "Nam" => "nam", "An" => "an", _ => "linh" };
+    var interviewer = InterviewerCatalog.FindByName(m.InterviewerName);
+    var faceKey = interviewer?.Key ?? InterviewerCatalog.HrKey;
     var faceLetter = string.IsNullOrEmpty(m.InterviewerName) ? "?" : m.InterviewerName.Substring(0, 1).ToUpper();
-    var interviewerRole = m.InterviewerName switch
-    {
-        "Linh" => "HR",
-        "Nam" => "Tech Lead",
-        "An" => "Project Manager",
-        _ => string.Empty
-    };
+    var interviewerRole = interviewer?.ShortRole ?? string.Empty;
 
     // Câu trả lời vô nghĩa được tính Sai; câu chưa có xếp loại dùng "none"
     string CategoryOf(MockviewAI.Models.ViewModels.ConversationTurnViewModel t) =>

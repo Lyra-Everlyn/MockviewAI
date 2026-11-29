@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-28.it-roles.v1",
+  "version": "2026-11-29.it-roles.v1",
   "note": "Câu kỹ thuật cho các vị trí IT ngoài developer / tester / ba. AI soạn (Gemini) + AI duyệt (Groq) + nhóm duyệt tay. Nạp cùng question-bank.v1.json.",
   "questions": [
     {
@@ -57,7 +57,7 @@
           "category": "dung",
           "summary": "Trình bày rõ ràng về bài toán chia sẻ dữ liệu, đưa ra ví dụ về prop drilling và giải thích lý do cần các giải pháp quản lý trạng thái khi ứng dụng lớn dần.",
           "signals": [
-            "Nêu bật được vấn đề truyền props phức tạ",
+            "Nêu bật được vấn đề truyền props phức tạp qua nhiều tầng",
             "Phân biệt được khi nào dùng state cục bộ"
           ],
           "coversCorePoints": [
@@ -82,7 +82,7 @@
         {
           "id": "loi1",
           "summary": "Nghĩ rằng mọi dữ liệu trong ứng dụng đều phải đưa vào kho chứa trạng thái toàn cục.",
-          "why": "",
+          "why": "Đưa cả trạng thái chỉ một component dùng lên kho toàn cục làm code rối và component render lại không cần thiết.",
           "signals": [
             "Đưa tất cả state vào global",
             "Không phân biệt được scope của dữ liệu"
@@ -170,7 +170,7 @@
         {
           "id": "loi1",
           "summary": "Cố định cứng kích thước pixel cho mọi thành phần khiến giao diện bị vỡ trên màn hình nhỏ.",
-          "why": "",
+          "why": "Kích thước pixel cố định không co giãn theo màn hình, nên trên điện thoại nội dung bị tràn hoặc vỡ bố cục.",
           "signals": [
             "Dùng px cố định quá nhiều",
             "Không kiểm tra trên thiết bị di động"
@@ -258,7 +258,7 @@
         {
           "id": "loi1",
           "summary": "Cố gắng render toàn bộ hàng nghìn dòng dữ liệu vào DOM cùng lúc làm trình duyệt bị đơ.",
-          "why": "",
+          "why": "Mỗi dòng là một phần tử DOM; hàng nghìn phần tử cùng lúc làm trình duyệt tốn bộ nhớ và cuộn bị giật.",
           "signals": [
             "Render toàn bộ list lớn",
             "Không tối ưu DOM"
@@ -348,7 +348,7 @@
         {
           "id": "loi1",
           "summary": "Chỉ viết code gọi API thành công mà quên mất khối xử lý lỗi và trạng thái đang tải.",
-          "why": "",
+          "why": "Mạng có thể chậm hoặc lỗi; thiếu trạng thái đang tải và xử lý lỗi thì người dùng thấy màn hình trống hoặc treo.",
           "signals": [
             "Quên try catch",
             "Không có loading state"
@@ -413,7 +413,7 @@
           "summary": "Ứng viên giải thích dựa trên tính tái sử dụng của mã nguồn, việc quản lý độ phức tạp và tối ưu hiệu năng render khi trạng thái thay đổi.",
           "signals": [
             "Nhắc đến tái sử dụng",
-            "Hiểu về việc tách biệt logic và giao diệ"
+            "Hiểu về việc tách biệt logic và giao diện"
           ],
           "coversCorePoints": [
             "cp1",
@@ -438,7 +438,7 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng cứ thấy đoạn HTML nào dài là phải tách ra component mà không quan tâm đến tính độc lập của logic và dữ liệu.",
-          "why": "",
+          "why": "Tách component chỉ vì HTML dài tạo ra nhiều mảnh phụ thuộc chặt vào nhau, khó tái sử dụng và khó bảo trì.",
           "signals": [
             "Chia nhỏ quá đà",
             "Không phân biệt được logic tái sử dụng"
@@ -526,7 +526,7 @@
         {
           "id": "m1",
           "summary": "Cho rằng chỉ cần chỉnh màu sắc tương phản là đủ, bỏ qua cấu trúc thẻ HTML và khả năng điều hướng bằng bàn phím.",
-          "why": "",
+          "why": "Người dùng trình đọc màn hình và bàn phím dựa vào thẻ HTML đúng nghĩa và thứ tự focus; chỉ chỉnh màu không giúp được họ.",
           "signals": [
             "Hiểu hẹp về khả năng truy cập",
             "Chỉ chú trọng giao diện thị giác"
@@ -591,7 +591,7 @@
           "summary": "Trình bày theo thứ tự: định nghĩa các trạng thái, thời điểm tài nguyên được cấp phát và giải phóng, hệ quả khi làm sai.",
           "signals": [
             "Nắm vững các trạng thái lifecycle cơ bản",
-            "Hiểu mối liên hệ giữa lifecycle và quản "
+            "Hiểu mối liên hệ giữa lifecycle và quản lý tài nguyên"
           ],
           "coversCorePoints": [
             "c1",
@@ -615,10 +615,10 @@
         {
           "id": "loi1",
           "summary": "Nghĩ rằng chỉ cần viết code giao diện mà không cần quan tâm đến việc giải phóng tài nguyên khi màn hình biến mất.",
-          "why": "",
+          "why": "Không hủy lắng nghe sự kiện, timer hay kết nối khi màn hình đóng sẽ gây rò rỉ bộ nhớ và tốn pin.",
           "signals": [
             "Bỏ qua vấn đề memory leak",
-            "Không nhắc đến việc hủy lắng nghe sự kiệ"
+            "Không nhắc đến việc hủy lắng nghe sự kiện khi rời màn hình"
           ]
         }
       ],
@@ -679,7 +679,7 @@
           "category": "dung",
           "summary": "Phân tích dựa trên quy mô dữ liệu, nhu cầu truy vấn và cấu trúc để đưa ra lựa chọn hợp lý.",
           "signals": [
-            "Phân định rõ ràng ưu nhược điểm của từng",
+            "Phân định rõ ràng ưu nhược điểm của từng cách lưu trữ",
             "Đưa ra tiêu chí lựa chọn thực tế"
           ],
           "coversCorePoints": [
@@ -704,9 +704,9 @@
         {
           "id": "loi1",
           "summary": "Dùng cơ sở dữ liệu nặng cho mọi thứ kể cả những dữ liệu cấu hình cực kỳ nhỏ.",
-          "why": "",
+          "why": "Cơ sở dữ liệu nặng tốn công thiết lập và chậm hơn so với lưu dạng khóa–giá trị cho vài cấu hình nhỏ.",
           "signals": [
-            "Không phân biệt được độ phức tạp của bài"
+            "Không phân biệt được độ phức tạp của bài toán lưu trữ"
           ]
         }
       ],
@@ -767,7 +767,7 @@
           "category": "dung",
           "summary": "Chỉ ra các tác nhân gây tốn tài nguyên phần cứng rồi đưa ra kỹ thuật lập trình để khắc phục.",
           "signals": [
-            "Hiểu sâu về các thành phần phần cứng tiê",
+            "Hiểu sâu về các thành phần phần cứng tiêu tốn pin",
             "Có tư duy tối ưu hóa từ gốc vấn đề"
           ],
           "coversCorePoints": [
@@ -780,7 +780,7 @@
           "category": "hoi_dac_biet",
           "summary": "Ví von việc gọi mạng liên tục giống như việc cứ chạy ra cửa hàng mua từng viên kẹo thay vì mua cả hộp một lần.",
           "signals": [
-            "Giải thích vấn đề thông qua ngữ cảnh đời"
+            "Giải thích vấn đề thông qua ngữ cảnh đời thường"
           ],
           "coversCorePoints": [
             "c1",
@@ -791,8 +791,8 @@
       "mistakes": [
         {
           "id": "loi1",
-          "summary": "Nghỉ rằng hiệu năng chỉ phụ thuộc vào cấu hình máy mà không quan tâm đến cách viết code.",
-          "why": "",
+          "summary": "Nghĩ rằng hiệu năng chỉ phụ thuộc vào cấu hình máy mà không quan tâm đến cách viết code.",
+          "why": "Code gọi mạng liên tục hay chạy nặng trên luồng chính vẫn hao pin và giật dù máy mạnh.",
           "signals": [
             "Đổ lỗi hoàn toàn cho phần cứng thiết bị"
           ]
@@ -853,7 +853,7 @@
           "summary": "Trình bày nguyên tắc UX khi xin quyền: đúng lúc, đúng chỗ, có giải thích rõ ràng lợi ích cho người dùng.",
           "signals": [
             "Hiểu tâm lý người dùng di động",
-            "Nắm vữngbest practices về quyền riêng tư"
+            "Nắm vững best practices về quyền riêng tư"
           ],
           "coversCorePoints": [
             "c1",
@@ -877,7 +877,7 @@
         {
           "id": "loi1",
           "summary": "Xin tất cả các quyền ngay khi app vừa bật lên mà không cần biết người dùng có dùng tính năng đó hay không.",
-          "why": "",
+          "why": "Xin mọi quyền ngay lúc mở app khiến người dùng nghi ngờ và từ chối, kể cả quyền tính năng thật sự cần.",
           "signals": [
             "Thiếu cân nhắc về trải nghiệm người dùng",
             "Dễ làm người dùng sợ và gỡ ứng dụng"
@@ -944,8 +944,8 @@
           "summary": "Phân tích dựa trên hiệu năng chạy trực tiếp trên chip, khả năng tối ưu giao diện và mức độ dễ dàng khi tương tác với các cảm biến phần cứng.",
           "signals": [
             "Nêu rõ Native biên dịch ra mã máy",
-            "Hybrid/WebView chạy qua lớp trung gian h",
-            "Nhìn nhận đúng ưu nhược điểm về tốc độ v"
+            "Hybrid/WebView chạy qua lớp trung gian nên chậm hơn Native",
+            "Nhìn nhận đúng ưu nhược điểm về tốc độ và chi phí phát triển"
           ],
           "coversCorePoints": [
             "c1",
@@ -958,7 +958,7 @@
           "summary": "So sánh như việc thuê thợ thủ công làm đồ gỗ nguyên bản bằng tay so với việc dùng máy in 3D khuôn mẫu chung.",
           "signals": [
             "Dùng hình ảnh so sánh dễ hiểu",
-            "Vẫn làm nổi bật được bản chất kỹ thuật v"
+            "Vẫn làm nổi bật được bản chất kỹ thuật về hiệu năng"
           ],
           "coversCorePoints": [
             "c1",
@@ -970,9 +970,9 @@
         {
           "id": "m1",
           "summary": "Cho rằng Hybrid luôn tệ hơn Native trong mọi trường hợp mà không xét tới quy mô dự án.",
-          "why": "",
+          "why": "Hybrid vẫn phù hợp với ứng dụng ít tương tác phần cứng hoặc cần ra mắt nhanh trên nhiều nền tảng.",
           "signals": [
-            "Khẳng định tuyệt đối mà không có dẫn chứ"
+            "Khẳng định tuyệt đối mà không có dẫn chứng"
           ]
         }
       ],
@@ -1035,7 +1035,7 @@
           "summary": "Đề xuất kiểm tra công cụ đo đạc hiệu năng, xem lại cơ chế tái sử dụng ô hiển thị và kiểm tra xem có tác vụ nặng nào đang chạy trên luồng chính hay không.",
           "signals": [
             "Nhắc đến công cụ profile hiệu năng",
-            "Hiểu nguyên nhân gây nghẽn luồng giao di"
+            "Hiểu nguyên nhân gây nghẽn luồng giao diện chính"
           ],
           "coversCorePoints": [
             "c1",
@@ -1047,7 +1047,7 @@
           "category": "hoi_dac_biet",
           "summary": "Ví như một nhà hàng đông khách mà đầu bếp vừa phải chạy bàn vừa nấu ăn sẽ làm khách phải chờ lâu.",
           "signals": [
-            "Giải thích trực quan về việc chia việc c"
+            "Giải thích trực quan về việc chia việc cho luồng nền"
           ],
           "coversCorePoints": [
             "c2"
@@ -1058,9 +1058,9 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng chỉ cần tăng cấu hình điện thoại test là giải quyết được vấn đề giật lag.",
-          "why": "",
+          "why": "Máy test mạnh chỉ che giấu vấn đề; người dùng với máy yếu vẫn bị giật nếu luồng chính bị chặn.",
           "signals": [
-            "Đổ lỗi cho phần cứng thiết bị thay vì tố"
+            "Đổ lỗi cho phần cứng thiết bị thay vì tối ưu code"
           ]
         }
       ],
@@ -1149,7 +1149,7 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng vẽ hình và tính toán logic diễn ra cùng một lúc trong một vòng lặp mà không cần tách rời.",
-          "why": "",
+          "why": "Tách cập nhật logic và vẽ hình giúp game chạy ổn định khi tốc độ khung hình thay đổi giữa các máy.",
           "signals": [
             "Trộn lẫn render và update"
           ]
@@ -1239,7 +1239,7 @@
         {
           "id": "m1",
           "summary": "Cái gì cũng đưa vào hệ thống vật lý nặng nề dẫn đến giảm khung hình.",
-          "why": "",
+          "why": "Hệ thống vật lý tốn nhiều tính toán; đối tượng không cần va chạm thật thì nên xử lý đơn giản hơn.",
           "signals": [
             "Lạm dụng physics engine"
           ]
@@ -1328,7 +1328,7 @@
         {
           "id": "m1",
           "summary": "Dùng quá nhiều câu lệnh điều kiện if-else lồng nhau để quản lý trạng thái gây khó bảo trì.",
-          "why": "",
+          "why": "Thêm trạng thái mới phải sửa nhiều nhánh if-else, dễ sinh lỗi chuyển trạng thái sai.",
           "signals": [
             "Lạm dụng if-else"
           ]
@@ -1417,8 +1417,8 @@
       "mistakes": [
         {
           "id": "m1",
-          "summary": "Nghị rằng máy tính hiện đại rất mạnh nên cứ spawn và destroy đối tượng thoải mái không cần tối ưu.",
-          "why": "",
+          "summary": "Nghĩ rằng máy tính hiện đại rất mạnh nên cứ spawn và destroy đối tượng thoải mái không cần tối ưu.",
+          "why": "Tạo và hủy đối tượng liên tục gây thu gom rác thường xuyên làm game khựng; nên tái sử dụng đối tượng (object pooling).",
           "signals": [
             "Chủ quan về hiệu năng"
           ]
@@ -1481,7 +1481,7 @@
           "category": "dung",
           "summary": "Ứng viên giải thích bằng cách nêu rõ vấn đề thiếu bộ nhớ khi chồng chéo dữ liệu, sau đó đưa giải pháp giải phóng cảnh cũ rồi mới tải cảnh mới bất đồng bộ.",
           "signals": [
-            "Nhắc đến việc thu gom rác hoặc hủy tham ",
+            "Nhắc đến việc thu gom rác hoặc hủy tham chiếu tới cảnh cũ",
             "Hiểu về tải bất đồng bộ để tránh đơ game"
           ],
           "coversCorePoints": [
@@ -1494,7 +1494,7 @@
           "category": "hoi_dac_biet",
           "summary": "Ứng viên ví von việc đổi cảnh giống như dọn nhà: phải vứt đồ đạc cũ đi hoặc xếp gọn vào kho rồi mới mang đồ mới vào nhà, nếu cứ nhét chung sẽ chật chội không thể di chuyển.",
           "signals": [
-            "Dùng ví dụ dọn nhà hoặc chuyển phòng rất",
+            "Dùng ví dụ dọn nhà hoặc chuyển phòng rất dễ hiểu",
             "Diễn đạt dễ hiểu, tự nhiên"
           ],
           "coversCorePoints": [
@@ -1507,7 +1507,7 @@
         {
           "id": "mistake_1",
           "summary": "Nghĩ rằng chỉ cần gọi hàm tải cảnh mới là engine tự động lo việc xóa cảnh cũ mà không cần quan tâm đến quản lý bộ nhớ thủ công.",
-          "why": "",
+          "why": "Tài nguyên cảnh cũ có thể còn bị tham chiếu nên không được giải phóng, dẫn đến tràn bộ nhớ khi đổi cảnh.",
           "signals": [
             "Đổ hết trách nhiệm cho engine",
             "Không đề cập đến việc hủy đối tượng cũ"
@@ -1572,7 +1572,7 @@
           "summary": "Ứng viên phân tích vai trò của input là thu thập tín hiệu, còn logic xử lý là áp dụng tín hiệu đó vào trạng thái nhân vật, giúp code sạch và dễ mở rộng.",
           "signals": [
             "Phân định rõ trách nhiệm từng thành phần",
-            "Nhắc đến tính mở rộng khi đổi thiết bị đ"
+            "Nhắc đến tính mở rộng khi đổi thiết bị điều khiển"
           ],
           "coversCorePoints": [
             "cp1",
@@ -1584,7 +1584,7 @@
           "category": "hoi_dac_biet",
           "summary": "Ứng viên ví input giống như người ra lệnh (sếp) và logic di chuyển giống như nhân viên thực thi; sếp chỉ cần ra lệnh muốn đi hướng nào, còn nhân viên tự cân nhắc xem đường có bị kẹt hay không rồi mới bước đi.",
           "signals": [
-            "Dùng ví dụ người ra lệnh và người thực t",
+            "Dùng ví dụ người ra lệnh và người thực thi",
             "Làm nổi bật sự độc lập giữa hai bên"
           ],
           "coversCorePoints": [
@@ -1597,7 +1597,7 @@
         {
           "id": "mistake_1",
           "summary": "Viết thẳng code di chuyển trực tiếp vào bên trong hàm bắt sự kiện nhấn phím, dẫn đến khó viết tính năng tự động di chuyển hoặc làm bot.",
-          "why": "",
+          "why": "Gộp input và logic làm khó thay đổi cách điều khiển hoặc cho AI dùng lại cùng logic di chuyển.",
           "signals": [
             "Gắn chặt input với hành động cụ thể",
             "Khó áp dụng cho AI hoặc replay"
@@ -1662,8 +1662,8 @@
           "category": "dung",
           "summary": "Ứng viên giải thích rõ bản chất ngắt là cơ chế phản ứng nhanh, việc xử lý lâu hoặc delay sẽ gây nghẽn và làm mất tính thời gian thực của hệ thống nhúng.",
           "signals": [
-            "Hiểu đúng về tính chất non-blocking của ",
-            "Đề xuất cơ chế cờ hiệu (flag) hoặc treo "
+            "Hiểu đúng về tính chất non-blocking của hàm ngắt",
+            "Đề xuất cơ chế cờ hiệu (flag) hoặc treo việc xử lý ra vòng lặp chính"
           ],
           "coversCorePoints": [
             "c1",
@@ -1676,7 +1676,7 @@
           "summary": "Ví von ngắt giống như lính cứu hỏa, phải giải quyết nhanh rồi về trạm ngay, nếu đứng lại chơi game ở nhà dân thì khi có vụ cháy mới sẽ không ai ứng cứu kịp.",
           "signals": [
             "Dùng ví dụ thực tế dễ hiểu",
-            "Làm nổi bật được yêu cầu thời gian tối t"
+            "Làm nổi bật được yêu cầu thời gian tối thiểu trong hàm ngắt"
           ],
           "coversCorePoints": [
             "c1",
@@ -1688,10 +1688,10 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng ngắt giống như một luồng (thread) đa nhiệm độc lập nên có thể thoải mái viết code dài bên trong.",
-          "why": "",
+          "why": "Hàm ngắt chặn các ngắt khác và vòng lặp chính; code dài bên trong làm hệ thống mất tính thời gian thực.",
           "signals": [
             "Nhầm lẫn ISR với Thread",
-            "Không hiểu về bản chất thực thi tuần tự "
+            "Không hiểu về bản chất thực thi tuần tự của vi điều khiển"
           ]
         }
       ],
@@ -1750,8 +1750,8 @@
           "category": "dung",
           "summary": "Ứng viên phân tích đặc điểm cấu trúc phần cứng open-drain của chuẩn I2C, giải thích lý do cần điện trở kéo lên để thiết lập mức logic 1 an toàn.",
           "signals": [
-            "Nắm vững sơ đồ mạch phần cứng cơ bản của",
-            "Hiểu rõ vai trò của mức logic cao và thấ"
+            "Nắm vững sơ đồ mạch phần cứng cơ bản của I2C",
+            "Hiểu rõ vai trò của mức logic cao và thấp trên đường truyền"
           ],
           "coversCorePoints": [
             "c1",
@@ -1776,9 +1776,9 @@
         {
           "id": "m2",
           "summary": "Nghĩ rằng I2C truyền nhận giống UART nên cứ cắm chân là chạy mà không cần quan tâm đến điện trở phần cứng ngoài.",
-          "why": "",
+          "why": "I2C dùng chân open-drain, thiếu điện trở kéo lên thì đường truyền không lên được mức logic 1.",
           "signals": [
-            "Nhầm lẫn đặc tính phần cứng giữa các chu"
+            "Nhầm lẫn đặc tính phần cứng giữa các chuẩn giao tiếp"
           ]
         }
       ],
@@ -1838,8 +1838,8 @@
           "category": "dung",
           "summary": "Ứng viên so sánh ưu thế về tốc độ và băng thông của SPI so với I2C, đưa ra tình huống cụ thể như màn hình LCD hoặc thẻ nhớ.",
           "signals": [
-            "Hiểu rõ ưu nhược điểm cốt lõi giữa hai c",
-            "Biết cách chọn giao tiếp dựa trên yêu cầ"
+            "Hiểu rõ ưu nhược điểm cốt lõi giữa hai chuẩn SPI và I2C",
+            "Biết cách chọn giao tiếp dựa trên yêu cầu tốc độ và số chân"
           ],
           "coversCorePoints": [
             "c1",
@@ -1864,9 +1864,9 @@
         {
           "id": "m3",
           "summary": "Cho rằng cứ dùng SPI cho mọi thiết bị vì nó nhanh hơn mà quên mất tốn nhiều chân GPIO hơn cho mỗi thiết bị.",
-          "why": "",
+          "why": "SPI cần thêm một chân chọn chip cho mỗi thiết bị, nên nhanh hơn nhưng tốn chân GPIO.",
           "signals": [
-            "Bỏ qua yếu tố giới hạn số chân chip (pin"
+            "Bỏ qua yếu tố giới hạn số chân chip (pin)"
           ]
         }
       ],
@@ -1926,7 +1926,7 @@
           "category": "dung",
           "summary": "Ứng viên phân biệt rõ Mutex là công cụ bảo vệ tài nguyên chia sẻ có chủ sở hữu kèm cơ chế chống đảo ngược ưu tiên, khác với Semaphore dùng để ra hiệu.",
           "signals": [
-            "Hiểu sâu sắc sự khác biệt kiến trúc giữa",
+            "Hiểu sâu sắc sự khác biệt kiến trúc giữa Mutex và Semaphore",
             "Nắm vững khái niệm priority inversion"
           ],
           "coversCorePoints": [
@@ -1940,7 +1940,7 @@
           "summary": "Ví von Mutex như chìa khóa phòng thí nghiệm chỉ có người vào mới được khóa và trả chìa, còn Semaphore như tấm vé lượt ai cũng có thể xé dù không cầm máy móc.",
           "signals": [
             "Ví von trực quan, dễ nhớ",
-            "Phân định rõ ràng quyền sở hữu tài nguyê"
+            "Phân định rõ ràng quyền sở hữu tài nguyên"
           ],
           "coversCorePoints": [
             "c1",
@@ -1952,9 +1952,9 @@
         {
           "id": "m4",
           "summary": "Nghĩ rằng Mutex và Binary Semaphore hoàn toàn giống nhau và có thể thay thế cho nhau trong mọi trường hợp.",
-          "why": "",
+          "why": "Mutex có chủ sở hữu và chống đảo ngược ưu tiên; dùng semaphore thay mutex có thể làm tác vụ quan trọng bị chặn lâu.",
           "signals": [
-            "Nhầm lẫn mục đích sử dụng giữa Mutex và "
+            "Nhầm lẫn mục đích sử dụng giữa Mutex và Semaphore"
           ]
         }
       ],
@@ -2012,7 +2012,7 @@
           "summary": "Trình bày về vấn đề phân mảnh heap và tính không tất định về thời gian khi chạy malloc/free trong hệ thống nhúng.",
           "signals": [
             "Hiểu về bản chất của heap",
-            "Nhìn nhận được rủi ro trong hệ thống nhú"
+            "Nhìn nhận được rủi ro trong hệ thống nhúng thời gian thực"
           ],
           "coversCorePoints": [
             "c1",
@@ -2024,7 +2024,7 @@
           "category": "hoi_dac_biet",
           "summary": "Ví dụ như việc chia một bãi đỗ xe nhỏ, nếu ai đến cũng tự ý chiếm chỗ và trả chỗ linh tinh thì chẳng mấy chốc xe lớn không có chỗ đậu dù tổng chỗ trống vẫn nhiều.",
           "signals": [
-            "Biết cách dùng hình ảnh thực tế để giải "
+            "Biết cách dùng hình ảnh thực tế để giải thích phân mảnh bộ nhớ"
           ],
           "coversCorePoints": [
             "c1",
@@ -2036,17 +2036,17 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng dùng malloc/free là tốt vì tiết kiệm bộ nhớ khi không dùng đến.",
-          "why": "",
+          "why": "Cấp phát động gây phân mảnh heap và thời gian không đoán trước được, nguy hiểm cho hệ thống chạy lâu.",
           "signals": [
-            "Chỉ nhìn thấy mặt lợi về giải phóng mà k"
+            "Chỉ nhìn thấy mặt lợi về giải phóng mà không thấy rủi ro phân mảnh"
           ]
         },
         {
           "id": "m2",
           "summary": "Cho rằng C nhúng cấm tuyệt đối mọi con trỏ chứ không riêng gì malloc.",
-          "why": "",
+          "why": "Con trỏ tới vùng nhớ tĩnh vẫn an toàn và được dùng rộng rãi; điều cần tránh là cấp phát động lúc chạy.",
           "signals": [
-            "Nhầm lẫn giữa việc dùng con trỏ tĩnh/sta"
+            "Nhầm lẫn giữa việc dùng con trỏ tĩnh/static với cấp phát động"
           ]
         }
       ],
@@ -2103,8 +2103,8 @@
           "category": "dung",
           "summary": "Giải thích việc kết hợp cơ chế phần mềm như ACK/NACK và cấu trúc buffer phần cứng để quản lý luồng dữ liệu UART.",
           "signals": [
-            "Hiểu rõ giới hạn của UART phần cứng cơ b",
-            "Biết cách xây dựng lớp giao tiếp tin cậy"
+            "Hiểu rõ giới hạn của UART phần cứng cơ bản",
+            "Biết cách xây dựng lớp giao tiếp tin cậy bằng phần mềm"
           ],
           "coversCorePoints": [
             "c1",
@@ -2116,7 +2116,7 @@
           "category": "hoi_dac_biet",
           "summary": "Giống như việc đọc thư nhanh qua cửa sổ, nếu người gửi cứ ném thư liên tục mà người nhận chưa đọc xong thì thư sẽ rơi tràn lan dưới sàn.",
           "signals": [
-            "Dùng hình ảnh người gửi người nhận để mô"
+            "Dùng hình ảnh người gửi người nhận để mô tả tràn bộ đệm"
           ],
           "coversCorePoints": [
             "c1",
@@ -2128,9 +2128,9 @@
         {
           "id": "m1",
           "summary": "Tin rằng chỉ cần chỉnh tốc độ baud rate của hai bên khớp nhau hoàn toàn là không bao giờ mất dữ liệu.",
-          "why": "",
+          "why": "Bên nhận có thể chưa kịp xử lý dữ liệu đến; cần bộ đệm và cơ chế điều khiển luồng (ACK/NACK, flow control).",
           "signals": [
-            "Bỏ qua yếu tố thời gian xử lý logic ở tầ"
+            "Bỏ qua yếu tố thời gian xử lý logic ở tầng phần mềm"
           ]
         }
       ],
@@ -2194,7 +2194,7 @@
           "summary": "Ứng viên giải thích rõ sự khác biệt về tính độc lập giữa phần cứng tính toán và lưu trữ trên cloud.",
           "signals": [
             "Nhắc đến tính bền bỉ của dữ liệu",
-            "Hiểu cách gắn và tháo ổ đĩa giữa các ins"
+            "Hiểu cách gắn và tháo ổ đĩa giữa các instance"
           ],
           "coversCorePoints": [
             "c1",
@@ -2219,9 +2219,9 @@
         {
           "id": "m2",
           "summary": "Cho rằng tắt máy chủ ảo thì mất toàn bộ dữ liệu ổ cứng.",
-          "why": "",
+          "why": "Ổ đĩa gắn ngoài (block storage) tồn tại độc lập với máy ảo; chỉ dữ liệu trên ổ tạm thời mới mất.",
           "signals": [
-            "Nhầm lẫn giữa bộ nhớ RAM tạm thời và ổ c"
+            "Nhầm lẫn giữa bộ nhớ RAM tạm thời và ổ cứng lưu trữ"
           ]
         }
       ],
@@ -2309,9 +2309,9 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng commit image là cách tốt để lưu dữ liệu thay đổi.",
-          "why": "",
+          "why": "Container nên dùng một lần rồi bỏ; commit image lưu dữ liệu làm image phình to và khó tái tạo.",
           "signals": [
-            "Dùng image để lưu state thay vì dùng vol"
+            "Dùng image để lưu state thay vì dùng volume"
           ]
         }
       ],
@@ -2399,9 +2399,9 @@
         {
           "id": "m1",
           "summary": "Cho rằng làm bước nào trước cũng được vì cuối cùng cũng chạy cả hai.",
-          "why": "",
+          "why": "Chạy kiểm thử nhanh trước giúp phát hiện lỗi sớm, không tốn thời gian và tài nguyên cho bước build nặng.",
           "signals": [
-            "Bỏ qua tối ưu thời gian và tài nguyên bu"
+            "Bỏ qua tối ưu thời gian và tài nguyên build"
           ]
         }
       ],
@@ -2463,7 +2463,7 @@
           "category": "dung",
           "summary": "Giải thích dựa trên nguyên lý DRY, khả năng tái sử dụng và quản trị rủi ro khi thay đổi hạ tầng.",
           "signals": [
-            "Nhắc đến nguyên tắc lập trình áp dụng và",
+            "Nhắc đến nguyên tắc lập trình áp dụng vào hạ tầng (DRY)",
             "Đề cập đến tính dễ bảo trì"
           ],
           "coversCorePoints": [
@@ -2489,9 +2489,9 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng file cấu hình càng dài và gộp chung một chỗ càng dễ quản lý.",
-          "why": "",
+          "why": "Gộp mọi cấu hình một chỗ khó tái sử dụng và một thay đổi nhỏ có thể ảnh hưởng toàn hệ thống.",
           "signals": [
-            "Thiếu kinh nghiệm làm việc với hệ thống "
+            "Thiếu kinh nghiệm làm việc với hệ thống lớn"
           ]
         }
       ],
@@ -2581,7 +2581,7 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng rollback chỉ đơn giản là chạy lại lệnh build mã nguồn cũ mà quên mất trạng thái của cơ sở dữ liệu.",
-          "why": "",
+          "why": "Cơ sở dữ liệu có thể đã bị migration thay đổi; quay lại code cũ mà không xử lý dữ liệu sẽ gây lỗi.",
           "signals": [
             "Chỉ nhắc đến code mà bỏ qua database"
           ]
@@ -2673,9 +2673,9 @@
         {
           "id": "m1",
           "summary": "Cho rằng cứ hệ thống chậm là phải nâng cấp thêm CPU hoặc RAM cho máy chủ.",
-          "why": "",
+          "why": "Nút thắt thường nằm ở truy vấn hoặc code chưa tối ưu; tăng phần cứng tốn tiền mà không giải quyết gốc rễ.",
           "signals": [
-            "Đề xuất tăng cấu hình phần cứng một cách"
+            "Đề xuất tăng cấu hình phần cứng một cách vội vàng"
           ]
         }
       ],
@@ -2738,7 +2738,7 @@
           "summary": "Ứng viên giải thích dựa trên thứ tự chạy câu lệnh SQL và tính chất của hàm tổng hợp.",
           "signals": [
             "Nhắc đến thứ tự thực thi",
-            "Phân biệt WHERE dùng cho dòng và HAVING "
+            "Phân biệt WHERE dùng cho dòng và HAVING dùng cho nhóm"
           ],
           "coversCorePoints": [
             "cp1",
@@ -2763,7 +2763,7 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng WHERE và HAVING hoàn toàn giống nhau và có thể thay thế cho nhau trong mọi trường hợp.",
-          "why": "",
+          "why": "WHERE lọc từng dòng trước khi gom nhóm, HAVING lọc sau khi gom nhóm, nên không thay thế được cho nhau.",
           "signals": [
             "Cho rằng dùng cái nào cũng được",
             "Không biết về thứ tự thực thi"
@@ -2828,8 +2828,8 @@
           "category": "dung",
           "summary": "Ứng viên phân tích ưu nhược điểm của từng cách và đưa ra tiêu chí lựa chọn theo ngữ cảnh.",
           "signals": [
-            "Nhắc đến việc xem xét nguyên nhân thiếu ",
-            "Cân nhắc giữa việc mất dữ liệu và làm sa"
+            "Nhắc đến việc xem xét nguyên nhân thiếu dữ liệu",
+            "Cân nhắc giữa việc mất dữ liệu và làm sai lệch phân phối"
           ],
           "coversCorePoints": [
             "cp1",
@@ -2841,7 +2841,7 @@
           "category": "hoi_dac_biet",
           "summary": "So sánh việc thiếu dữ liệu như một bảng điểm có ô bị bỏ trống: bỏ trống do học sinh nghỉ học khác với bỏ trống do chưa chấm bài.",
           "signals": [
-            "Dùng ví dụ thực tế để phân loại tình huố",
+            "Dùng ví dụ thực tế để phân loại tình huống thiếu dữ liệu",
             "Làm rõ tính chất của dữ liệu khuyết"
           ],
           "coversCorePoints": [
@@ -2854,7 +2854,7 @@
         {
           "id": "m1",
           "summary": "Luôn luôn áp dụng một cách xử lý (như luôn điền 0 hoặc luôn xóa) cho mọi tập dữ liệu mà không cần biết nguyên nhân.",
-          "why": "",
+          "why": "Thiếu dữ liệu có nhiều nguyên nhân; xử lý sai cách làm lệch kết quả phân tích.",
           "signals": [
             "Rập khuôn một giải pháp",
             "Không quan tâm đến ngữ cảnh kinh doanh"
@@ -2921,7 +2921,7 @@
           "summary": "Ứng viên phân biệt dựa trên bản chất dữ liệu liên tục hay rời rạc và mục tiêu của người xem.",
           "signals": [
             "Nhắc đến tính liên tục của thời gian",
-            "Đối chiếu với mục đích so sánh độ lớn củ"
+            "Đối chiếu với mục đích so sánh độ lớn của từng nhóm"
           ],
           "coversCorePoints": [
             "cp1",
@@ -2934,7 +2934,7 @@
           "summary": "Ví von biểu đồ đường giống như nhịp tim ghi lại sự thay đổi liên tục, còn biểu đồ cột như chiều cao của từng đứa trẻ đo qua các năm.",
           "signals": [
             "Dùng hình ảnh so sánh sinh động",
-            "Làm bật lên sự khác biệt về bản chất dữ "
+            "Làm bật lên sự khác biệt về bản chất dữ liệu liên tục và rời rạc"
           ],
           "coversCorePoints": [
             "cp1",
@@ -2946,10 +2946,10 @@
         {
           "id": "m1",
           "summary": "Chọn loại biểu đồ chỉ vì trông nó đẹp mắt hơn mà không quan tâm đến bản chất dữ liệu thời gian.",
-          "why": "",
+          "why": "Dữ liệu theo thời gian cần thể hiện xu hướng; chọn biểu đồ theo thẩm mỹ dễ làm người xem hiểu sai.",
           "signals": [
             "Chọn theo cảm tính thẩm mỹ",
-            "Không phân biệt được dữ liệu liên tục và"
+            "Không phân biệt được dữ liệu liên tục và rời rạc"
           ]
         }
       ],
@@ -3011,8 +3011,8 @@
           "category": "dung",
           "summary": "Ứng viên giải thích tác động của outlier đến mean và lý do median là giải pháp thay thế tốt hơn trong phân phối lệch.",
           "signals": [
-            "Nhắc đến hiện tượng dữ liệu bị kéo lệch ",
-            "Giải thích ý nghĩa chia đôi của trung vị"
+            "Nhắc đến hiện tượng dữ liệu bị kéo lệch bởi giá trị ngoại lai",
+            "Giải thích ý nghĩa chia đôi tập dữ liệu của trung vị"
           ],
           "coversCorePoints": [
             "cp1",
@@ -3024,8 +3024,8 @@
           "category": "hoi_dac_biet",
           "summary": "Ví von trong một phòng họp có 9 nhân viên bình thường và một tỷ phú bước vào, thu nhập trung bình vọt lên rất cao nhưng thu nhập trung vị vẫn không đổi.",
           "signals": [
-            "Dùng ví dụ kinh điển về sự xuất hiện của",
-            "Làm rõ sự khác biệt thực tế giữa mean và"
+            "Dùng ví dụ kinh điển về sự xuất hiện của một tỷ phú",
+            "Làm rõ sự khác biệt thực tế giữa mean và median"
           ],
           "coversCorePoints": [
             "cp1",
@@ -3037,10 +3037,10 @@
         {
           "id": "m1",
           "summary": "Cho rằng số trung bình luôn là con số chính xác nhất cho mọi tập dữ liệu kinh doanh.",
-          "why": "",
+          "why": "Vài giá trị ngoại lai có thể kéo trung bình lệch xa so với giá trị điển hình của đa số.",
           "signals": [
             "Tin tưởng tuyệt đối vào mean",
-            "Bỏ qua tác động của các giao dịch giá tr"
+            "Bỏ qua tác động của các giao dịch giá trị cực lớn"
           ]
         }
       ],
@@ -3126,9 +3126,9 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng nạp toàn bộ luôn tốt hơn vì đơn giản và không sợ thiếu sót dữ liệu.",
-          "why": "",
+          "why": "Nạp toàn bộ mỗi lần tốn thời gian và tài nguyên khi dữ liệu lớn dần; nạp phần thay đổi thường hiệu quả hơn.",
           "signals": [
-            "Bỏ qua vấn đề thời gian chạy khi dữ liệu"
+            "Bỏ qua vấn đề thời gian chạy khi dữ liệu tăng nhanh"
           ]
         }
       ],
@@ -3212,9 +3212,9 @@
         {
           "id": "m1",
           "summary": "Đổ lỗi cho hệ thống ghi nhận sai dữ liệu mà quên kiểm tra các yếu tố kinh doanh bên trong.",
-          "why": "",
+          "why": "Số liệu thay đổi thường do khuyến mãi, mùa vụ hay thay đổi sản phẩm; phải kiểm tra bối cảnh kinh doanh trước.",
           "signals": [
-            "Nghi ngờ lỗi kỹ thuật đầu tiên thay vì p"
+            "Nghi ngờ lỗi kỹ thuật đầu tiên thay vì phân tích yếu tố kinh doanh"
           ]
         }
       ],
@@ -3276,7 +3276,7 @@
           "summary": "Ứng viên phân biệt rõ vai trò của từng tập dữ liệu, giải thích được hiện tượng rò rỉ thông tin và tầm quan trọng của việc đánh giá khách quan.",
           "signals": [
             "Nêu đúng vai trò validation và test",
-            "Hiểu hậu quả của việc dùng chung tập dữ "
+            "Hiểu hậu quả của việc dùng chung tập dữ liệu để huấn luyện và đánh giá"
           ],
           "coversCorePoints": [
             "cp1",
@@ -3288,8 +3288,8 @@
           "category": "hoi_dac_biet",
           "summary": "Ví von việc chia tập giống như việc học bài: tập train là bài tập về nhà, validation là đề thi thử để biết mình yếu ở đâu mà sửa, còn test là kỳ thi chính thức.",
           "signals": [
-            "Dùng ví dụ kỳ thi thử và thi thật rất tr",
-            "Giải thích được vì sao không được xem tr"
+            "Dùng ví dụ kỳ thi thử và thi thật rất trực quan",
+            "Giải thích được vì sao không được xem trước đề thi thật (tập test)"
           ],
           "coversCorePoints": [
             "cp1",
@@ -3301,7 +3301,7 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng validation và test hoàn toàn giống nhau và có thể dùng thay thế cho nhau bất cứ lúc nào.",
-          "why": "",
+          "why": "Validation dùng để chỉnh mô hình, test dùng để đánh giá cuối; dùng lẫn làm kết quả đánh giá lạc quan sai.",
           "signals": [
             "Nhầm lẫn chức năng của hai tập dữ liệu"
           ]
@@ -3309,9 +3309,9 @@
         {
           "id": "m2",
           "summary": "Cho rằng càng đưa nhiều dữ liệu vào train thì càng tốt mà quên mất việc giữ lại tập test độc lập.",
-          "why": "",
+          "why": "Không giữ tập test độc lập thì không còn cách đo khách quan mô hình chạy tốt trên dữ liệu mới.",
           "signals": [
-            "Bỏ qua bước đánh giá khách quan cuối cùn"
+            "Bỏ qua bước đánh giá khách quan cuối cùng trên tập test"
           ]
         }
       ],
@@ -3384,8 +3384,8 @@
           "category": "hoi_dac_biet",
           "summary": "Ví von overfitting giống như học sinh thuộc lòng từng câu đáp án trong sách bài tập nhưng khi gặp câu biến đổi một chút trong đề thi thì không làm được.",
           "signals": [
-            "Ví dụ học thuộc lòng rất chính xác bản c",
-            "Liên hệ được với việc thiếu khả năng suy"
+            "Ví dụ học thuộc lòng rất chính xác bản chất overfitting",
+            "Liên hệ được với việc thiếu khả năng suy rộng"
           ],
           "coversCorePoints": [
             "cp1",
@@ -3397,9 +3397,9 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng mô hình có độ chính xác trên tập train 100% là mô hình hoàn hảo.",
-          "why": "",
+          "why": "Đúng 100% trên tập train thường là dấu hiệu học thuộc (overfitting), mô hình sẽ dự đoán kém trên dữ liệu mới.",
           "signals": [
-            "Đánh giá sai chất lượng dựa vào tập trai"
+            "Đánh giá sai chất lượng dựa vào tập train"
           ]
         }
       ],
@@ -3485,7 +3485,7 @@
         {
           "id": "m1",
           "summary": "Tin rằng độ chính xác cao đồng nghĩa với việc mô hình hoạt động tốt trong mọi hoàn cảnh.",
-          "why": "",
+          "why": "Với dữ liệu mất cân bằng, đoán toàn lớp đa số vẫn có độ chính xác cao; cần xem thêm precision và recall.",
           "signals": [
             "Bỏ qua yếu tố phân phối dữ liệu"
           ]
@@ -3573,10 +3573,10 @@
       "mistakes": [
         {
           "id": "m1",
-          "summary": "Nghị rằng cứ huấn luyện xong mô hình có độ chính xác cao trên máy cá nhân là coi như hoàn thành việc đưa vào sản phẩm.",
-          "why": "",
+          "summary": "Nghĩ rằng cứ huấn luyện xong mô hình có độ chính xác cao trên máy cá nhân là coi như hoàn thành việc đưa vào sản phẩm.",
+          "why": "Môi trường sản phẩm có tải thật, độ trễ và dữ liệu thay đổi theo thời gian; cần giám sát sau khi phát hành.",
           "signals": [
-            "Chỉ tập trung vào độ chính xác, quên yếu"
+            "Chỉ tập trung vào độ chính xác, quên yếu tố vận hành"
           ]
         }
       ],
@@ -3637,8 +3637,8 @@
           "category": "dung",
           "summary": "Ứng viên giải thích rõ việc chuẩn hóa giúp cân bằng độ lớn giữa các cột số để thuật toán không bị lệch, đồng thời biến định danh cần được chuyển về số vì máy tính chỉ hiểu toán học.",
           "signals": [
-            "Nhấn mạnh tầm quan trọng của khoảng giá ",
-            "Hiểu rõ hạn chế của máy tính với dữ liệu"
+            "Nhấn mạnh tầm quan trọng của khoảng giá trị giữa các cột",
+            "Hiểu rõ hạn chế của máy tính với dữ liệu dạng chữ"
           ],
           "coversCorePoints": [
             "c1",
@@ -3651,7 +3651,7 @@
           "summary": "Ví von việc chuẩn hóa giống như khi bạn chấm điểm các môn học trên cùng một thang điểm 10 thay vì môn thì thang 10 môn thì thang 1000, còn mã hóa giống như dịch tiếng nước ngoài sang tiếng mẹ đẻ để máy hiểu.",
           "signals": [
             "Dùng ví dụ thực tế dễ hiểu",
-            "Giải thích đúng bản chất kỹ thuật qua ẩn"
+            "Giải thích đúng bản chất kỹ thuật qua ẩn dụ"
           ],
           "coversCorePoints": [
             "c1",
@@ -3663,10 +3663,10 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng mọi thuật toán học máy đều tự động xử lý được khoảng giá trị của dữ liệu mà không cần chuẩn hóa.",
-          "why": "",
+          "why": "Thuật toán dựa trên khoảng cách hoặc gradient bị cột có giá trị lớn lấn át nếu không chuẩn hóa.",
           "signals": [
-            "Cho rằng tiền xử lý chỉ là bước làm đẹp ",
-            "Không biết ảnh hưởng của scale đến hàm m"
+            "Cho rằng tiền xử lý chỉ là bước làm đẹp dữ liệu",
+            "Không biết ảnh hưởng của scale đến hàm mất mát và khoảng cách"
           ]
         }
       ],
@@ -3727,8 +3727,8 @@
           "category": "dung",
           "summary": "Ứng viên nêu rõ các kỹ thuật giới hạn cấu trúc cây như max_depth, min_samples_split và giải thích chúng ngăn việc học thuộc lòng nhiễu ra sao.",
           "signals": [
-            "Nắm vững các tham số điều khiển cây quyế",
-            "Hiểu mối quan hệ giữa độ phức tạp mô hìn"
+            "Nắm vững các tham số điều khiển cây quyết định",
+            "Hiểu mối quan hệ giữa độ phức tạp mô hình và overfitting"
           ],
           "coversCorePoints": [
             "c1",
@@ -3741,7 +3741,7 @@
           "summary": "So sánh việc để cây mọc tự do giống như học sinh học vẹt từng câu trong sách giải thay vì hiểu bản chất, dẫn đến việc gặp đề thi biến đổi một chút là làm sai.",
           "signals": [
             "Ví dụ trực quan về việc học vẹt",
-            "Liên hệ logic tốt với hiện tượng overfit"
+            "Liên hệ logic tốt với hiện tượng overfitting"
           ],
           "coversCorePoints": [
             "c1",
@@ -3753,10 +3753,10 @@
         {
           "id": "m2",
           "summary": "Tin rằng cây quyết định càng lớn, nhiều tầng và chia nhỏ triệt để thì độ chính xác tổng thể càng cao.",
-          "why": "",
+          "why": "Cây quá sâu học cả nhiễu của tập train, độ chính xác trên dữ liệu mới giảm.",
           "signals": [
-            "Đánh đồng độ chính xác trên tập train vớ",
-            "Bỏ qua hiện tượng overfitting do mô hình"
+            "Đánh đồng độ chính xác trên tập train với khả năng dự đoán thật",
+            "Bỏ qua hiện tượng overfitting do mô hình quá phức tạp"
           ]
         }
       ],
@@ -3846,9 +3846,9 @@
         {
           "id": "m1",
           "summary": "Chỉ nghĩ rằng việc lọc ký tự đặc biệt bằng tay (như dấu nháy đơn) là đủ an toàn mà không dùng thư viện hỗ trợ.",
-          "why": "",
+          "why": "Kẻ tấn công có nhiều cách vượt bộ lọc tự viết; câu lệnh tham số hóa (prepared statement) an toàn hơn.",
           "signals": [
-            "Dùng blacklist thay vì whitelist hoặc pr"
+            "Dùng blacklist thay vì whitelist hoặc prepared statement"
           ]
         }
       ],
@@ -3938,9 +3938,9 @@
         {
           "id": "m1",
           "summary": "Cho rằng kiểm thử hộp trắng có thể thay thế hoàn toàn hộp đen và ngược lại.",
-          "why": "",
+          "why": "Hộp trắng xem được mã nguồn, hộp đen kiểm tra từ góc nhìn người dùng; mỗi cách phát hiện loại lỗi khác nhau.",
           "signals": [
-            "Nghị định hai phương pháp triệt tiêu lẫn"
+            "Nghĩ rằng hai phương pháp thay thế được cho nhau"
           ]
         }
       ],
@@ -4029,7 +4029,7 @@
         {
           "id": "m1",
           "summary": "Nhầm lẫn giữa token đăng nhập (JWT) với quyền hạn của người dùng bên trong hệ thống.",
-          "why": "",
+          "why": "Token chỉ xác nhận người dùng là ai; quyền vẫn phải kiểm tra ở máy chủ cho từng yêu cầu.",
           "signals": [
             "Đánh đồng xác thực và phân quyền là một"
           ]
@@ -4120,9 +4120,9 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng băm (như MD5 hoặc SHA-256 thuần túy) là đủ an toàn để lưu mật khẩu mà không cần dùng salt hay thuật toán chuyên dụng.",
-          "why": "",
+          "why": "Hàm băm nhanh bị dò mật khẩu hàng loạt; cần salt và thuật toán chậm chuyên dụng như bcrypt hoặc Argon2.",
           "signals": [
-            "Dùng hàm băm nhanh thuần túy cho mật khẩ",
+            "Dùng hàm băm nhanh thuần túy cho mật khẩu",
             "Bỏ qua salt"
           ]
         }
@@ -4209,7 +4209,7 @@
         {
           "id": "loi1",
           "summary": "Nghĩ rằng ẩn nút trên giao diện là đủ an toàn vì người dùng bình thường không biết cách gọi API.",
-          "why": "",
+          "why": "Ai cũng gọi thẳng API được bằng công cụ; quyền truy cập phải kiểm tra ở phía máy chủ.",
           "signals": [
             "Quá tin tưởng vào frontend",
             "Chưa hiểu về bảo mật API"
@@ -4298,7 +4298,7 @@
         {
           "id": "loi1",
           "summary": "Cho rằng dự án nội bộ công ty thì để cứng trong mã nguồn cũng không sao.",
-          "why": "",
+          "why": "Mã nguồn có thể bị lộ hoặc chia sẻ; khóa bí mật nên nằm trong biến môi trường hoặc kho bí mật.",
           "signals": [
             "Chưa có ý thức bảo mật từ cấp độ cơ bản",
             "Chưa hình dung rủi ro rò rỉ nội bộ"
@@ -4362,8 +4362,8 @@
           "category": "dung",
           "summary": "Ứng viên phân tích mâu thuẫn, tìm hiểu nguyên nhân gốc rễ và đối chiếu với mục tiêu sản phẩm để chọn phương án tối ưu giá trị.",
           "signals": [
-            "Nêu được tầm quan trọng của việc lắng ng",
-            "Biết lấy mục tiêu chung làm chuẩn để giả"
+            "Nêu được tầm quan trọng của việc lắng nghe các bên",
+            "Biết lấy mục tiêu chung làm chuẩn để giải quyết mâu thuẫn"
           ],
           "coversCorePoints": [
             "cp1",
@@ -4388,7 +4388,7 @@
         {
           "id": "err1",
           "summary": "Chọn nghe theo người có chức vụ cao hơn mà không xét đến giá trị mang lại cho người dùng.",
-          "why": "",
+          "why": "Quyết định theo chức vụ dễ bỏ qua nhu cầu người dùng; nên đối chiếu với mục tiêu sản phẩm và dữ liệu.",
           "signals": [
             "Đổ lỗi cho cấp trên",
             "Thiếu chính kiến dựa trên dữ liệu"
@@ -4452,8 +4452,8 @@
           "category": "dung",
           "summary": "Ứng viên phân tích mối liên hệ giữa khối lượng công việc, áp lực tâm lý và chất lượng sản phẩm bàn giao.",
           "signals": [
-            "Hiểu rõ bản chất của Scrum về cam kết bề",
-            "Biết tính toán dựa trên năng suất thực t"
+            "Hiểu rõ bản chất của Scrum về cam kết bền vững",
+            "Biết tính toán dựa trên năng suất thực tế của đội"
           ],
           "coversCorePoints": [
             "cp1",
@@ -4478,7 +4478,7 @@
         {
           "id": "err1",
           "summary": "Nghĩ rằng nhận nhiều việc sẽ giúp đội ngũ cố gắng làm việc năng suất hơn.",
-          "why": "",
+          "why": "Nhận quá sức làm đội kiệt sức, chất lượng giảm và trễ hạn, mất niềm tin của bên liên quan.",
           "signals": [
             "Nhầm lẫn giữa áp lực và năng suất",
             "Thiếu thực tế về năng lực con người"
@@ -4543,7 +4543,7 @@
           "summary": "Ứng viên trình bày quy trình từ nhận diện rủi ro, đánh giá tác động, chuẩn bị giải pháp rồi mới trao đổi minh bạch.",
           "signals": [
             "Có tư duy chủ động xử lý vấn đề",
-            "Biết cách quản lý kỳ vọng của bên liên q"
+            "Biết cách quản lý kỳ vọng của bên liên quan"
           ],
           "coversCorePoints": [
             "cp1",
@@ -4568,7 +4568,7 @@
         {
           "id": "err1",
           "summary": "Cố giấu tình hình đến phút cuối mới báo với hy vọng tự sửa được.",
-          "why": "",
+          "why": "Báo muộn làm mất thời gian xoay xở; báo sớm giúp cả nhóm cùng tìm giải pháp.",
           "signals": [
             "Thiếu tính minh bạch",
             "Sợ trách nhiệm khi gặp sự cố"
@@ -4633,7 +4633,7 @@
           "summary": "Ứng viên đưa ra công thức cân đối giữa giá trị thu về và nỗ lực bỏ ra để tối ưu hóa hiệu quả đầu tư.",
           "signals": [
             "Hiểu rõ tư duy tối ưu hóa nguồn lực",
-            "Biết cách kết hợp nhiều tiêu chí định lư"
+            "Biết cách kết hợp nhiều tiêu chí định lượng"
           ],
           "coversCorePoints": [
             "cp1",
@@ -4646,7 +4646,7 @@
           "summary": "So sánh việc chọn tính năng giống như việc xếp hành lý vào vali nhỏ, phải chọn món đồ thiết yếu và tốn ít diện tích nhất.",
           "signals": [
             "Khả năng ví von gần gũi",
-            "Làm rõ bản chất sự đánh đổi trong ưu tiê"
+            "Làm rõ bản chất sự đánh đổi trong ưu tiên tính năng"
           ],
           "coversCorePoints": [
             "cp1",
@@ -4658,9 +4658,9 @@
         {
           "id": "err1",
           "summary": "Ưu tiên làm những tính năng mà đội ngũ kỹ thuật thích hoặc thấy dễ làm trước.",
-          "why": "",
+          "why": "Thứ tự ưu tiên nên dựa trên giá trị cho người dùng và kinh doanh, không phải sở thích của đội.",
           "signals": [
-            "Lấy góc nhìn kỹ thuật thay vì góc nhìn n",
+            "Lấy góc nhìn kỹ thuật thay vì góc nhìn người dùng và kinh doanh",
             "Thiếu định hướng kinh doanh"
           ]
         }
@@ -4748,7 +4748,7 @@
         {
           "id": "loi1",
           "summary": "Nghĩ rằng làm được càng nhiều tính năng thì sản phẩm càng thành công.",
-          "why": "",
+          "why": "Nhiều tính năng không đồng nghĩa nhiều giá trị; cần đo kết quả thực tế mà tính năng mang lại.",
           "signals": [
             "Đồng nhất số lượng với chất lượng",
             "Bỏ qua phản hồi thực tế của người dùng"
@@ -4811,7 +4811,7 @@
           "category": "dung",
           "summary": "Lập luận rằng công việc IT có tính rủi ro cao, việc ước lượng tương đối giúp giảm áp lực tâm lý và phản ánh đúng bản chất công việc.",
           "signals": [
-            "Hiểu bản chất của ước lượng trong phần m",
+            "Hiểu bản chất của ước lượng trong phần mềm là không chắc chắn",
             "Lập luận logic"
           ],
           "coversCorePoints": [
@@ -4837,7 +4837,7 @@
         {
           "id": "loi1",
           "summary": "Nhầm lẫn điểm số ước lượng với số giờ làm việc thực tế.",
-          "why": "",
+          "why": "Điểm ước lượng đo độ phức tạp tương đối; quy đổi thành giờ làm mất ý nghĩa và tạo áp lực sai.",
           "signals": [
             "Đánh đồng 1 điểm bằng đúng 1 giờ",
             "Cứng nhắc trong quy đổi"
@@ -4901,8 +4901,8 @@
           "category": "dung",
           "summary": "Trình bày lợi ích về mặt quy trình thiết kế, giải thích việc ưu tiên kiểm tra logic luồng và bố cục trước, sau đó mới đến màu sắc và hiệu ứng để tối ưu thời gian.",
           "signals": [
-            "Nêu bật tầm quan trọng của việc kiểm tra",
-            "Hiểu rõ giá trị của việc tiết kiệm thời "
+            "Nêu bật tầm quan trọng của việc kiểm tra luồng sớm",
+            "Hiểu rõ giá trị của việc tiết kiệm thời gian sửa thiết kế"
           ],
           "coversCorePoints": [
             "cp1",
@@ -4915,7 +4915,7 @@
           "summary": "Ví von việc làm wireframe giống như vẽ bản mộc của ngôi nhà để xem phòng khách ở đâu trước khi quyết định chọn màu sơn tường.",
           "signals": [
             "Dùng ví dụ thực tế dễ hiểu",
-            "Liên hệ trực tiếp giữa việc xây dựng nền"
+            "Liên hệ trực tiếp giữa việc xây dựng nền móng và hoàn thiện"
           ],
           "coversCorePoints": [
             "cp1",
@@ -4927,7 +4927,7 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng wireframe chỉ là vẽ cho có hình thù, không quan trọng logic luồng bên trong.",
-          "why": "",
+          "why": "Wireframe dùng để kiểm tra luồng và bố cục sớm; bỏ qua logic thì lỗi chỉ lộ ra khi đã làm giao diện hoàn chỉnh.",
           "signals": [
             "Bỏ qua bước phân tích luồng",
             "Chỉ coi trọng hình thức đẹp mắt từ đầu"
@@ -4992,7 +4992,7 @@
           "summary": "Nhấn mạnh việc lập tài liệu bàn giao rõ ràng, sử dụng design system và họp bàn trực tiếp để giải quyết các điểm mù kỹ thuật.",
           "signals": [
             "Đề cập đến design system",
-            "Nhấn mạnh tầm quan trọng của việc giao t"
+            "Nhấn mạnh tầm quan trọng của việc giao tiếp với lập trình viên"
           ],
           "coversCorePoints": [
             "cp1",
@@ -5017,7 +5017,7 @@
         {
           "id": "m2",
           "summary": "Chỉ gửi file thiết kế mà không giải thích các trường hợp ngoại lệ hoặc trạng thái động.",
-          "why": "",
+          "why": "Lập trình viên phải tự đoán các trạng thái lỗi, rỗng, đang tải nên sản phẩm làm ra khác thiết kế.",
           "signals": [
             "Đổ lỗi cho lập trình viên khi làm sai",
             "Thiếu tài liệu hướng dẫn chi tiết"
@@ -5081,7 +5081,7 @@
           "category": "dung",
           "summary": "Phân tích hành vi người dùng trên trang thanh toán, xác định mục tiêu chuyển đổi để định vị và định dạng trực quan cho nút kêu gọi hành động.",
           "signals": [
-            "Hiểu rõ mục tiêu kinh doanh của trang th",
+            "Hiểu rõ mục tiêu kinh doanh của trang thanh toán",
             "Biết cách dùng thị giác dẫn dắt hành vi"
           ],
           "coversCorePoints": [
@@ -5107,7 +5107,7 @@
         {
           "id": "m3",
           "summary": "Làm mọi thứ đều nổi bật khiến người dùng bị rối trí và không biết nên bấm vào đâu.",
-          "why": "",
+          "why": "Khi mọi thứ đều nổi bật thì không còn gì nổi bật; người dùng không biết hành động chính là gì.",
           "signals": [
             "Sử dụng quá nhiều màu sắc rực rỡ",
             "Không có điểm nhấn rõ ràng"
@@ -5182,10 +5182,10 @@
         {
           "id": "path_dacbiet_4",
           "category": "hoi_dac_biet",
-          "summary": "So sánh việc này như bác sĩ chuẩn đoán bệnh, không thể thấy bệnh nhân nhăn mặt là cắt ngay bộ phận đó mà phải xét nghiệm kỹ.",
+          "summary": "So sánh việc này như bác sĩ chẩn đoán bệnh, không thể thấy bệnh nhân nhăn mặt là cắt ngay bộ phận đó mà phải xét nghiệm kỹ.",
           "signals": [
             "Dùng ví dụ y tế sinh động",
-            "Nhấn mạnh việc tìm đúng bệnh mới chữa đú"
+            "Nhấn mạnh việc tìm đúng bệnh mới chữa đúng cách"
           ],
           "coversCorePoints": [
             "cp1",
@@ -5197,10 +5197,10 @@
         {
           "id": "m4",
           "summary": "Đổ lỗi cho người dùng 'ngu ngốc' hoặc tự ý thay đổi thiết kế ngay lập tức dựa trên cảm tính cá nhân.",
-          "why": "",
+          "why": "Người dùng gặp khó là dấu hiệu thiết kế có vấn đề; cần dữ liệu nghiên cứu trước khi sửa.",
           "signals": [
             "Quy chụp lỗi cho người dùng",
-            "Thiếu tư duy phân tích dữ liệu nghiên cứ"
+            "Thiếu tư duy phân tích dữ liệu nghiên cứu người dùng"
           ]
         }
       ],
@@ -5283,7 +5283,7 @@
         {
           "id": "m1",
           "summary": "Nghĩ rằng nhiều bước lúc nào cũng tốt hơn mà không cân nhắc độ dài thực tế của tính năng.",
-          "why": "",
+          "why": "Chia quá nhiều bước làm luồng dài và tăng tỷ lệ bỏ giữa chừng khi tính năng ngắn.",
           "signals": [
             "Áp dụng máy móc một chiều"
           ]
@@ -5365,7 +5365,7 @@
         {
           "id": "m1",
           "summary": "Hỏi những câu mang tính gợi ý như 'Bạn có thích tính năng này tuyệt vời không?'.",
-          "why": "",
+          "why": "Câu hỏi gợi ý khiến người dùng trả lời theo ý người hỏi, dữ liệu nghiên cứu bị sai lệch.",
           "signals": [
             "Thiếu khách quan trong nghiên cứu"
           ]

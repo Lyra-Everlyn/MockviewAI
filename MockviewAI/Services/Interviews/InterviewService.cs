@@ -43,9 +43,6 @@ namespace MockviewAI.Services.Interviews
         /// <summary>[INTERVIEWER] Mã ý cốt lõi cho câu hỏi đào sâu theo CV (không thuộc ý nào của bộ đề).</summary>
         private const string CvFollowUpPointId = "cv";
 
-        /// <summary>[IT-ROLES] Người phỏng vấn kỹ thuật (Tech Lead): vị trí chưa có bộ đề thì câu kỹ thuật do AI soạn.</summary>
-        private const string TechInterviewerKey = "nam";
-
         private const int MaxQuestionLength = 500;
 
         private readonly IRepository<InterviewSession> _sessionRepository;
@@ -99,6 +96,19 @@ namespace MockviewAI.Services.Interviews
         #endregion
 
         #region Tạo buổi
+        public InterviewCreateViewModel GetCreateOptions(string? mode) => new()
+        {
+            StartLive = InterviewModes.IsLive(mode),
+            DefaultRoleKey = KeywordRoleMatcher.DefaultRoleKey,
+            RoleGroups = ItRoleCatalog.Groups
+                .Select(g => new RoleGroupOption
+                {
+                    Name = g.Key,
+                    Roles = g.Select(r => new RoleOption { Key = r.Key, Name = r.Name, NeedsAiTechQuestions = _bank.NeedsAiTechQuestions(r) }).ToList()
+                })
+                .ToList()
+        };
+
         public async Task<int> StartAsync(string email, string positionKey, string interviewerKey, int questionCount, bool emailResult, string? mode = null, string? cvJson = null)
         {
             var user = await GetUserAsync(email);
@@ -106,7 +116,7 @@ namespace MockviewAI.Services.Interviews
             // [IT-ROLES] 15 vị trí ngành IT; câu bộ đề lấy theo vị trí gốc (BankBase: developer / tester / ba)
             var role = ItRoleCatalog.Find(positionKey) ?? throw new InterviewException("Vị trí ứng tuyển không hợp lệ.");
             string positionName = role.Name;
-            if (!QuestionBank.Interviewers.ContainsKey(interviewerKey ?? ""))
+            if (InterviewerCatalog.Find(interviewerKey) == null)
                 throw new InterviewException("Người phỏng vấn không hợp lệ.");
             if (questionCount < MinQuestions || questionCount > MaxQuestions)
                 throw new InterviewException($"Số câu hỏi phải từ {MinQuestions} đến {MaxQuestions}.");
@@ -127,18 +137,21 @@ namespace MockviewAI.Services.Interviews
                 Mode = InterviewModes.Normalize(mode)   // [LIVE-MODE] mã lạ -> Luyện tập
             };
 
-            // [QUESTION-BANK] Có câu trong bộ đề -> dùng bộ đề có đáp án (xếp loại 4 nhãn);
-            // không có -> câu hỏi kiểu cũ trong QuestionBank.cs (hiện bộ đề đã phủ đủ 9 cặp nên nhánh này không chạy)
+            // [QUESTION-BANK] Câu hỏi lấy từ bộ đề có đáp án (xếp loại 4 nhãn); bộ đề phủ đủ 3 người phỏng vấn × 3 vị trí gốc
             // [IT-ROLES] Câu riêng của vị trí (question-bank.it-roles) trước, thiếu thì bù câu của vị trí gốc
             var picked = _selector.Select(interviewerKey!, role.Key, questionCount, role.BankBase);
 
+            // Bộ đề thiếu câu cho cặp này là lỗi cấu hình (file JSON), báo rõ thay vì tạo buổi không chấm được
+            if (picked.Count == 0)
+                throw new InterviewException("Bộ đề chưa có câu hỏi cho vị trí và người phỏng vấn này. Vui lòng chọn lựa chọn khác hoặc báo cho nhóm phát triển.");
+
             // [IT-ROLES] Nam hỏi vị trí chưa có câu kỹ thuật nào trong bộ đề -> AI soạn câu kỹ thuật theo vị trí;
             // câu bộ đề của vị trí gốc chỉ còn là dự phòng khi AI lỗi. Linh / An hỏi kỹ năng mềm dùng chung nên không cần.
-            bool needRoleQuestions = interviewerKey == TechInterviewerKey && _bank.NeedsAiTechQuestions(role) && picked.Count > 1;
+            bool needRoleQuestions = interviewerKey == InterviewerCatalog.TechLeadKey && _bank.NeedsAiTechQuestions(role) && picked.Count > 1;
 
             // [CV-QUESTIONS] Gemini soạn + Groq duyệt câu theo CV (và câu theo vị trí); lỗi / hết giờ / không đạt -> rỗng, giữ 100% bộ đề
             string cvSummary = CvContextBuilder.FromBrowserJson(cvJson);
-            var cvResult = picked.Count > 0 && (cvSummary.Length > 0 || needRoleQuestions)
+            var cvResult = cvSummary.Length > 0 || needRoleQuestions
                 ? await _cvPipeline.RunAsync(new CvQuestionContext
                 {
                     PositionKey = role.Key,
@@ -151,22 +164,11 @@ namespace MockviewAI.Services.Interviews
                 })
                 : CvQuestionPipelineResult.Empty;
 
-            if (picked.Count > 0)
+            session.QuestionBankVersion = _bank.Version;
+            session.QuestionCount = picked.Count;
+            for (int i = 0; i < picked.Count; i++)
             {
-                session.QuestionBankVersion = _bank.Version;
-                session.QuestionCount = picked.Count;
-                for (int i = 0; i < picked.Count; i++)
-                {
-                    session.Answers.Add(new SessionAnswer { OrderNo = i + 1, Question = IntroForRole(picked[i], role), QuestionId = picked[i].Id });
-                }
-            }
-            else
-            {
-                var questions = QuestionBank.GetQuestions(interviewerKey!, positionName, questionCount);
-                for (int i = 0; i < questions.Count; i++)
-                {
-                    session.Answers.Add(new SessionAnswer { OrderNo = i + 1, Question = questions[i] });
-                }
+                session.Answers.Add(new SessionAnswer { OrderNo = i + 1, Question = IntroForRole(picked[i], role), QuestionId = picked[i].Id });
             }
 
             await _sessionRepository.AddAsync(session);
@@ -191,7 +193,7 @@ namespace MockviewAI.Services.Interviews
             var current = FollowUps.Next(session.Answers);   // [FOLLOW-UP] câu hỏi thêm đứng ngay sau câu chính
             if (current == null) return null;
 
-            var interviewer = QuestionBank.Interviewers[session.Interviewer];
+            var interviewer = InterviewerCatalog.Get(session.Interviewer);
             return new InterviewRoomViewModel
             {
                 SessionId = session.Id,
@@ -316,7 +318,7 @@ namespace MockviewAI.Services.Interviews
             bool useCvContext = !sessionHasCvQuestions || QuestionBankStoreExtensions.IsCvQuestionId(current.QuestionId);
             if (!useCvContext && plan == null) canAsk = false;
 
-            var interviewer = QuestionBank.Interviewers[session.Interviewer];
+            var interviewer = InterviewerCatalog.Get(session.Interviewer);
             var turn = await _interviewer.NextTurnAsync(new InterviewerTurnRequest
             {
                 InterviewerName = interviewer.Name,

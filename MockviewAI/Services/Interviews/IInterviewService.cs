@@ -10,6 +10,10 @@ namespace MockviewAI.Services.Interviews
     /// </summary>
     public interface IInterviewService
     {
+        /// <summary>[IT-ROLES] Dữ liệu trang Tạo buổi: nhóm vị trí và vị trí nào cần AI soạn câu kỹ thuật.</summary>
+        /// <param name="mode">Chế độ trên đường dẫn (?mode=live mở sẵn Thực chiến).</param>
+        InterviewCreateViewModel GetCreateOptions(string? mode);
+
         /// <summary>Tạo buổi luyện mới (tối đa 10 buổi / giờ / tài khoản).</summary>
         /// <param name="cvJson">CV mặc định trên trình duyệt; null = không hỏi theo CV.</param>
         /// <returns>Id của buổi.</returns>

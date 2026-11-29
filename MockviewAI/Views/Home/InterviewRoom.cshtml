@@ -1,9 +1,10 @@
 @model MockviewAI.Models.ViewModels.InterviewRoomViewModel
+@using MockviewAI.Services.Interviews
 @{
     Layout = null;
     ViewData["ActiveNav"] = "practice";
 
-    var faceKey = Model.InterviewerName switch { "Nam" => "nam", "An" => "an", _ => "linh" };
+    var faceKey = InterviewerCatalog.FindByName(Model.InterviewerName)?.Key ?? InterviewerCatalog.HrKey;
     var faceLetter = string.IsNullOrEmpty(Model.InterviewerName) ? "?" : Model.InterviewerName.Substring(0, 1).ToUpper();
     var progressStyle = $"width: {System.Convert.ToString(Model.ProgressPercent, System.Globalization.CultureInfo.InvariantCulture)}%;";
     var micCheckStyle = Model.AnsweredCount == 0 ? "display: flex;" : "display: none;";

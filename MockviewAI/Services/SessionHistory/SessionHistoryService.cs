@@ -10,6 +10,7 @@ using MockviewAI.Services.Ai.Interfaces;
 using MockviewAI.Services.CvQuestions.Interfaces;
 using MockviewAI.Services.InterviewQuestions;
 using MockviewAI.Services.InterviewQuestions.Interfaces;
+using MockviewAI.Services.Interviews;
 
 namespace MockviewAI.Services.SessionHistory
 {
@@ -237,8 +238,7 @@ namespace MockviewAI.Services.SessionHistory
         }
 
         /// <summary>Mã người phỏng vấn -> tên; mã lạ thì hiện nguyên mã.</summary>
-        private static string InterviewerName(string key) =>
-            QuestionBank.Interviewers.TryGetValue(key ?? "", out var info) ? info.Name : (key ?? "Unknown");
+        private static string InterviewerName(string key) => InterviewerCatalog.NameOf(key);
 
         private static List<string> SplitLines(string? text) =>
             string.IsNullOrWhiteSpace(text)

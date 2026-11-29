@@ -2,6 +2,7 @@ using MockviewAI.Models.Ai;
 using MockviewAI.Models.Entities;
 using MockviewAI.Services.Ai;
 using MockviewAI.Services.Emails;
+using MockviewAI.Services.Interviews;
 
 namespace MockviewAI.Services.Interviews.Results
 {
@@ -53,7 +54,7 @@ namespace MockviewAI.Services.Interviews.Results
         {
             FirstName = user.FirstName,
             Position = session.Position,
-            InterviewerName = QuestionBank.Interviewers[session.Interviewer].Name,
+            InterviewerName = InterviewerCatalog.Get(session.Interviewer).Name,
             StartedAt = session.StartedAt.ToLocalTime(),
             QuestionCount = session.QuestionCount,
             TotalScore = result.Total,
