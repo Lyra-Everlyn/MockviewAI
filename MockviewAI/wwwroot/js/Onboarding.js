@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return false;
             }
             if (!value('targetPositionInput')) {
-                setError('Vui lòng nhập vị trí bạn muốn ứng tuyển.', get('targetPositionInput'));
+                setError('Vui lòng chọn vị trí bạn muốn ứng tuyển.', get('targetPositionInput'));
                 return false;
             }
         } else if (step === 2 && !value('graduationStatusInput')) {

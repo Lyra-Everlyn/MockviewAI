@@ -10,8 +10,11 @@ namespace MockviewAI.Models.ViewModels
         /// <summary>true khi mở trang từ nút "Thực chiến" (?mode=live).</summary>
         public bool StartLive { get; init; }
 
-        /// <summary>Vị trí được chọn sẵn khi chưa có gợi ý từ CV.</summary>
+        /// <summary>Vị trí được chọn sẵn: vị trí trong hồ sơ, không có thì vị trí mặc định.</summary>
         public string DefaultRoleKey { get; init; } = string.Empty;
+
+        /// <summary>Khoá vị trí trong hồ sơ người dùng; null khi hồ sơ trống hoặc ghi vị trí ngoài danh mục. Có thì gợi ý từ CV không tự đổi lựa chọn.</summary>
+        public string? ProfileRoleKey { get; init; }
 
         /// <summary>Các nhóm vị trí theo thứ tự hiển thị.</summary>
         public List<RoleGroupOption> RoleGroups { get; init; } = new();

@@ -220,6 +220,29 @@ namespace MockviewAI.Controllers
                 return FormError(SafeMessage(ex, "VerifyRegistrationCode"));
             }
         }
+
+        /// <summary>
+        /// POST /Auth/ResendRegistrationCode (VerifyCode.js gọi): gửi lại mã đăng ký.
+        /// Trả { success, message, expired } để trang không phải tải lại.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("OtpRateLimit")]
+        public async Task<IActionResult> ResendRegistrationCode(string email)
+        {
+            if (await _authService.IsIpBlockedAsync(ClientIp))
+                return Json(new { success = false, message = IpBlockedMessage() });
+
+            try
+            {
+                await _authService.ResendRegistrationOtpAsync(email);
+                return Json(new { success = true, message = ResentMessage(email) });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, expired = ex is AuthException { IsSessionExpired: true }, message = SafeMessage(ex, "ResendRegistrationCode") });
+            }
+        }
         #endregion
 
         #region Quên mật khẩu
@@ -246,6 +269,29 @@ namespace MockviewAI.Controllers
             catch (Exception ex)
             {
                 return FormError(SafeMessage(ex, "ForgotPassword"));
+            }
+        }
+
+        /// <summary>
+        /// POST /Auth/ResendResetCode (VerifyCode.js gọi): gửi lại mã khôi phục.
+        /// Trả lời giống nhau dù email có tồn tại hay không, như bước Quên mật khẩu.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("OtpRateLimit")]
+        public async Task<IActionResult> ResendResetCode(string email)
+        {
+            if (await _authService.IsIpBlockedAsync(ClientIp))
+                return Json(new { success = false, message = IpBlockedMessage() });
+
+            try
+            {
+                await _authService.RequestPasswordResetAsync(email);
+                return Json(new { success = true, message = ResentMessage(email) });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = SafeMessage(ex, "ResendResetCode") });
             }
         }
 
@@ -357,6 +403,9 @@ namespace MockviewAI.Controllers
             _logger.LogError(ex, "Auth action {Action} failed unexpectedly", action);
             return SystemError;
         }
+
+        private static string ResentMessage(string? email) =>
+            $"Đã gửi mã mới tới {email?.Trim().ToLowerInvariant()}. Mã cũ không dùng được nữa.";
 
         private string IpBlockedMessage() => $"IP của bạn đã bị khóa tạm thời. Vui lòng thử lại sau {_lockoutMinutes} phút.";
 

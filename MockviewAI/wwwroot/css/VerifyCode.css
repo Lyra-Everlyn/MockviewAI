@@ -1,6 +1,6 @@
 /* MockviewAI | Nhập mã xác thực
    Dùng chung cho Views/Auth/VerifyRegistrationCode.cshtml và VerifyResetCode.cshtml
-   Khung dùng chung nằm trong Login.css. Màu nằm trong themes/*.css. */
+   Khung dùng chung nằm trong Login.css */
 
 /* #region Email nhận mã */
 .otp-email {
@@ -70,11 +70,58 @@
 }
 /* #endregion */
 
-.otp-help {
+/* #region Gửi lại mã */
+.otp-resend {
+    display: grid;
+    gap: 10px;
     margin-top: 18px;
-    font-size: 13px;
     text-align: center;
 }
+
+.otp-resend__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.otp-resend__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+    .otp-resend__button:disabled {
+        cursor: default;
+    }
+
+    .otp-resend__button[hidden] {
+        display: none;
+    }
+
+.otp-resend__status {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.otp-help {
+    font-size: 13px;
+}
+/* #endregion */
 
 @media (max-width: 880px) {
     .otp-control {

@@ -35,8 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
     //#endregion
 
     //#region [IT-ROLES] Gợi ý vị trí từ CV
-    // AI đọc CV mặc định rồi chọn sẵn vị trí phù hợp; người dùng đã tự chọn thì không ghi đè. Kết quả nhớ theo CV trong phiên trình duyệt.
+    // AI đọc CV mặc định rồi gợi ý vị trí. Hồ sơ đã có vị trí (data-profile-role) hoặc người dùng đã tự chọn thì không đổi lựa chọn,
+    // chỉ gắn nhãn "Gợi ý". Kết quả nhớ theo CV trong phiên trình duyệt.
     const roleHint = get('roleSuggestHint');
+    const profileRole = form.dataset.profileRole || '';
     let userPickedRole = false;
     form.querySelectorAll('input[name="position"]').forEach(input => input.addEventListener('change', event => {
         if (event.isTrusted) userPickedRole = true;
@@ -51,15 +53,27 @@ document.addEventListener('DOMContentLoaded', () => {
     function applySuggestion(s) {
         const input = s && form.querySelector(`input[name="position"][value="${CSS.escape(s.key)}"]`);
         if (!input) return;
-        form.querySelectorAll('.interview-create-role__suggest').forEach(tag => { tag.hidden = true; });
-        const tag = input.closest('.interview-create-role')?.querySelector('.interview-create-role__suggest');
+        const reason = (s.reason || '').trim();
+        const why = reason ? ' ' + reason + (/[.!?]$/.test(reason) ? '' : '.') : '';
+
+        if (profileRole && s.key === profileRole) {
+            showHint(`Vị trí trong hồ sơ khớp với gợi ý từ CV.${why}`);
+            return;
+        }
+
+        form.querySelectorAll('.interview-create-role__suggest.is-cv').forEach(tag => { tag.hidden = true; });
+        const tag = input.closest('.interview-create-role')?.querySelector('.interview-create-role__suggest.is-cv');
         if (tag) tag.hidden = false;
+
+        if (profileRole) {
+            showHint(`Đã chọn sẵn vị trí trong hồ sơ của bạn. CV gợi ý thêm: ${s.name}.${why}`);
+            return;
+        }
         if (!userPickedRole) {
             input.checked = true;
             updateSummary();
         }
-        const reason = (s.reason || '').trim();
-        showHint(`Gợi ý từ CV: ${s.name}.${reason ? ' ' + reason : ''}${/[.!?]$/.test(reason) || !reason ? '' : '.'} Bạn vẫn chọn được vị trí khác.`);
+        showHint(`Gợi ý từ CV: ${s.name}.${why} Bạn vẫn chọn được vị trí khác.`);
     }
 
     async function suggestRole() {

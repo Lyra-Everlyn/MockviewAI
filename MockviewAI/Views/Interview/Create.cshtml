@@ -39,7 +39,7 @@
             <h1 class="visually-hidden">Tạo buổi phỏng vấn</h1>
 
             <form asp-controller="Interview" asp-action="Start" method="post"
-                  id="createSessionForm" class="interview-create-layout"
+                  id="createSessionForm" class="interview-create-layout" data-profile-role="@Model.ProfileRoleKey"
                   data-loading-text="Đang tạo buổi phỏng vấn..."
                   data-loading-overlay="Hệ thống đang chuẩn bị buổi phỏng vấn của bạn. Vui lòng không gửi yêu cầu nhiều lần.">
                 @Html.AntiForgeryToken()
@@ -104,7 +104,8 @@
                             <h2 id="position-heading">Vị trí ứng tuyển</h2>
                             <small>@Model.RoleCount vị trí ngành IT</small>
                         </div>
-                        @* [IT-ROLES] Có CV thì JS gọi /Interview/SuggestRole, chọn sẵn vị trí gợi ý và gắn nhãn "Gợi ý" *@
+                        @* [IT-ROLES] Vị trí trong hồ sơ được chọn sẵn (nhãn "Hồ sơ"). Có CV thì JS gọi /Interview/SuggestRole, gắn nhãn "Gợi ý";
+                           hồ sơ chưa có vị trí thì JS chọn luôn vị trí gợi ý *@
                         <p class="interview-create-note interview-create-note--info" id="roleSuggestHint" aria-live="polite" hidden></p>
                         <fieldset class="interview-create-groups">
                             <legend class="visually-hidden">Chọn vị trí ứng tuyển</legend>
@@ -120,7 +121,11 @@
                                                        data-ai-tech="@(role.NeedsAiTechQuestions ? "1" : "0")"
                                                        checked="@(role.Key == Model.DefaultRoleKey)" />
                                                 <span>@role.Name</span>
-                                                <span class="interview-create-role__suggest" hidden>Gợi ý</span>
+                                                @if (role.Key == Model.ProfileRoleKey)
+                                                {
+                                                    <span class="interview-create-role__suggest is-profile">Hồ sơ</span>
+                                                }
+                                                <span class="interview-create-role__suggest is-cv" hidden>Gợi ý</span>
                                             </label>
                                         }
                                     </div>

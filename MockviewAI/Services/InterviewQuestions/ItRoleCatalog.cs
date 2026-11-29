@@ -70,6 +70,10 @@ namespace MockviewAI.Services.InterviewQuestions
         /// <returns>null nếu khoá không có trong danh mục.</returns>
         public static ItRole? Find(string? key) => key != null && ByKey.TryGetValue(key, out var role) ? role : null;
 
+        /// <summary>Tìm theo tên hiển thị (hồ sơ người dùng lưu tên vị trí); null nếu không có trong danh mục.</summary>
+        public static ItRole? FindByName(string? name) =>
+            string.IsNullOrWhiteSpace(name) ? null : All.FirstOrDefault(r => r.Name == name.Trim());
+
         /// <summary>Các nhóm theo thứ tự hiển thị.</summary>
         public static IEnumerable<IGrouping<string, ItRole>> Groups => All.GroupBy(r => r.Group);
     }

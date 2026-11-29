@@ -1207,6 +1207,19 @@
     background: var(--color-surface-soft);
 }
 
+    .reset-rules li.is-ok {
+        background: var(--color-success-soft);
+        color: var(--color-success);
+    }
+
+.reset-match.is-ok {
+    color: var(--color-success);
+}
+
+.reset-match.is-bad {
+    color: var(--color-danger);
+}
+
 .auth-back {
     color: var(--color-info);
 }
@@ -1246,8 +1259,38 @@
 }
 
 .otp-hint,
-.otp-help {
+.otp-help,
+.otp-resend__row {
     color: var(--color-muted);
+}
+
+.otp-resend__button {
+    background: var(--color-button-soft);
+    color: var(--color-button-soft-text);
+}
+
+    .otp-resend__button:hover:not(:disabled) {
+        background: var(--color-button-soft-hover);
+    }
+
+    .otp-resend__button:disabled {
+        background: var(--color-surface-soft);
+        color: var(--color-muted);
+    }
+
+    .otp-resend__button:focus-visible {
+        outline: 3px solid var(--color-info);
+        outline-offset: 3px;
+    }
+
+.otp-resend__status.is-success {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.otp-resend__status.is-error {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
 }
 /* #endregion */
 
@@ -1424,6 +1467,11 @@
     background: var(--color-info-soft);
     color: var(--color-info);
 }
+
+    .interview-create-role__suggest.is-profile {
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+    }
 
 .interview-create-role:has(:checked) .interview-create-role__suggest {
     background: rgba(255, 255, 255, .55);
@@ -2278,6 +2326,12 @@
 .interview-detail-points__group.is-missing li::before {
     background: var(--color-border);
     color: var(--color-muted);
+}
+/* #endregion */
+
+/* #region Ô chọn (select) */
+.form-select::after {
+    border-color: var(--color-muted);
 }
 /* #endregion */
 

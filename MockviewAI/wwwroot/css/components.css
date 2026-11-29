@@ -776,6 +776,32 @@ html[data-theme="dark"] .settings-switch {
         padding-left: 40px;
     }
 
+/* Ô chọn (select): bỏ mũi tên mặc định, vẽ mũi tên riêng bằng ::after; màu trong theme */
+.form-select {
+    position: relative;
+    min-width: 0;
+}
+
+    .form-select select.form-control {
+        padding-right: 42px;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .form-select::after {
+        position: absolute;
+        top: 50%;
+        right: 18px;
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid;
+        border-bottom: 2px solid;
+        content: "";
+        pointer-events: none;
+        transform: translateY(-70%) rotate(45deg);
+    }
+
 .form-footer {
     display: flex;
     justify-content: flex-end;

@@ -2,6 +2,7 @@
 @{
     Layout = null;
     ViewData["Title"] = "Thiết lập hồ sơ";
+    var roleSelect = new MockviewAI.Models.ViewModels.RoleSelectViewModel { Id = "targetPositionInput", Selected = Model.TargetPosition, Required = true };
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -82,10 +83,9 @@
 
                                 <div class="form-field">
                                     <label class="form-field__label" for="targetPositionInput">Vị trí muốn ứng tuyển</label>
-                                    <div class="form-control-wrap">
+                                    <div class="form-control-wrap form-select">
                                         <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
-                                        <input class="form-control" type="text" id="targetPositionInput" asp-for="TargetPosition"
-                                               placeholder="Ví dụ: Backend Developer, Tester" required maxlength="200" />
+                                        <partial name="Partials/_RoleSelect" model="roleSelect" />
                                     </div>
                                 </div>
                             </div>

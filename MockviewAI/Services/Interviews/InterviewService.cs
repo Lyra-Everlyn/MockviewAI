@@ -96,18 +96,25 @@ namespace MockviewAI.Services.Interviews
         #endregion
 
         #region Tạo buổi
-        public InterviewCreateViewModel GetCreateOptions(string? mode) => new()
+        public async Task<InterviewCreateViewModel> GetCreateOptionsAsync(string email, string? mode)
         {
-            StartLive = InterviewModes.IsLive(mode),
-            DefaultRoleKey = KeywordRoleMatcher.DefaultRoleKey,
-            RoleGroups = ItRoleCatalog.Groups
-                .Select(g => new RoleGroupOption
-                {
-                    Name = g.Key,
-                    Roles = g.Select(r => new RoleOption { Key = r.Key, Name = r.Name, NeedsAiTechQuestions = _bank.NeedsAiTechQuestions(r) }).ToList()
-                })
-                .ToList()
-        };
+            var user = await GetUserAsync(email);
+            var profileRole = ItRoleCatalog.FindByName(user.TargetPosition);   // [IT-ROLES] hồ sơ lưu tên vị trí
+
+            return new InterviewCreateViewModel
+            {
+                StartLive = InterviewModes.IsLive(mode),
+                ProfileRoleKey = profileRole?.Key,
+                DefaultRoleKey = profileRole?.Key ?? KeywordRoleMatcher.DefaultRoleKey,
+                RoleGroups = ItRoleCatalog.Groups
+                    .Select(g => new RoleGroupOption
+                    {
+                        Name = g.Key,
+                        Roles = g.Select(r => new RoleOption { Key = r.Key, Name = r.Name, NeedsAiTechQuestions = _bank.NeedsAiTechQuestions(r) }).ToList()
+                    })
+                    .ToList()
+            };
+        }
 
         public async Task<int> StartAsync(string email, string positionKey, string interviewerKey, int questionCount, bool emailResult, string? mode = null, string? cvJson = null)
         {

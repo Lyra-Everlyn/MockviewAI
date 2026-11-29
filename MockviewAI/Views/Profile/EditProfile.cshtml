@@ -7,6 +7,7 @@
     var userName = User.Identity?.Name ?? "";
     var initial = string.IsNullOrWhiteSpace(userName) ? "?" : userName.Substring(0, 1).ToUpper();
     var avatarUrl = User.FindFirst("AvatarUrl")?.Value;
+    var roleSelect = new MockviewAI.Models.ViewModels.RoleSelectViewModel { Id = "position", Selected = Model?.TargetPosition };
 
     var graduation = string.IsNullOrWhiteSpace(Model?.GraduationStatus) ? "Expecting Graduation" : Model.GraduationStatus;
     var experience = string.IsNullOrWhiteSpace(Model?.ExperienceLevel) ? "Intern / Fresher" : Model.ExperienceLevel;
@@ -127,8 +128,9 @@
                     </div>
                     <div class="form-field">
                         <label class="form-field__label" for="position">Vị trí muốn ứng tuyển</label>
-                        <input type="text" id="position" name="TargetPosition" class="form-control"
-                               value="@Model?.TargetPosition" maxlength="100" placeholder="VD: Backend Developer">
+                        <div class="form-select">
+                            <partial name="Partials/_RoleSelect" model="roleSelect" />
+                        </div>
                     </div>
                 </div>
             </section>

@@ -74,6 +74,29 @@ namespace MockviewAI.Services.Auth
             await _emailService.SendEmailAsync(email, "MockviewAI - Xác thực đăng ký", OtpEmail("Xác thực Email của bạn", "Mã xác thực", otp));
         }
 
+        public async Task ResendRegistrationOtpAsync(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                throw new AuthException("Thiếu địa chỉ email.");
+
+            email = Normalize(email);
+
+            string? pendingJson = await _cache.GetStringAsync($"RegPending_{email}");
+            if (string.IsNullOrEmpty(pendingJson))
+                throw new AuthException("Phiên đăng ký đã hết hạn sau 10 phút. Vui lòng đăng ký lại.") { IsSessionExpired = true };
+            if (!string.IsNullOrEmpty(await _cache.GetStringAsync($"Cooldown_RegOTP_{email}")))
+                throw new AuthException("Vui lòng đợi 60 giây trước khi yêu cầu mã mới.");
+
+            await _cache.SetStringAsync($"Cooldown_RegOTP_{email}", "true", Expire(TimeSpan.FromSeconds(60)));
+            await _cache.SetStringAsync($"RegPending_{email}", pendingJson, Expire(TimeSpan.FromMinutes(10)));
+
+            string otp = NewOtp();
+            await _cache.SetStringAsync($"RegOTP_{email}", otp, Expire(TimeSpan.FromMinutes(5)));
+            await _db.KeyDeleteAsync($"MockviewAI_RegOTP_Attempts_{email}");
+
+            await _emailService.SendEmailAsync(email, "MockviewAI - Xác thực đăng ký", OtpEmail("Xác thực Email của bạn", "Mã xác thực", otp));
+        }
+
         public async Task<bool> VerifyRegistrationOtpAsync(string email, string code, string ipAddress)
         {
             email = Normalize(email);

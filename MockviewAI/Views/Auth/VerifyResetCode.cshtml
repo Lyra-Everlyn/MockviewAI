@@ -60,7 +60,17 @@
                         </button>
                     </form>
 
-                    <p class="otp-help">Không thấy thư? Xem thêm thư mục Spam hoặc Quảng cáo.</p>
+                    @* VerifyCode.js: gửi lại mã qua fetch, đếm ngược 60 giây (máy chủ cũng chặn 60 giây cho mỗi email) *@
+                    <div class="otp-resend" id="otpResend" data-resend-url="@Url.Action("ResendResetCode", "Auth")" data-email="@email">
+                        <p class="otp-resend__status" id="otpResendStatus" role="status" aria-live="polite" hidden></p>
+                        <div class="otp-resend__row">
+                            <span>Không nhận được mã?</span>
+                            <button class="otp-resend__button" id="btnResend" type="button" disabled>
+                                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span id="resendLabel">Gửi lại sau 60 giây</span>
+                            </button>
+                        </div>
+                        <p class="otp-help">Thư có thể vào mục Spam hoặc Quảng cáo. Mã mới thay mã cũ và hết hạn sau 5 phút.</p>
+                    </div>
                     <a class="auth-back" asp-controller="Auth" asp-action="ForgotPassword">
                         <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Nhầm email? Nhập lại email
                     </a>
