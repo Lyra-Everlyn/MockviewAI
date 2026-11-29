@@ -1,18 +1,29 @@
 @model MockviewAI.Models.ViewModels.InterviewDetailViewModel
 @{
     Layout = null;
-    ViewData["Title"] = "Xem lại hội thoại";
+    ViewData["Title"] = "Xem lại từng câu";
     ViewData["ActiveNav"] = "history";
     var m = Model;
-    var faceClass = m.InterviewerName switch { "Nam" => "f-nam", "An" => "f-an", _ => "" };
+    var faceKey = m.InterviewerName switch { "Nam" => "nam", "An" => "an", _ => "linh" };
     var faceLetter = string.IsNullOrEmpty(m.InterviewerName) ? "?" : m.InterviewerName.Substring(0, 1).ToUpper();
+    var interviewerRole = m.InterviewerName switch
+    {
+        "Linh" => "HR",
+        "Nam" => "Tech Lead",
+        "An" => "Project Manager",
+        _ => string.Empty
+    };
+
+    // Câu trả lời vô nghĩa được tính Sai; câu chưa có xếp loại dùng "none"
+    string CategoryOf(MockviewAI.Models.ViewModels.ConversationTurnViewModel t) =>
+        t.InvalidReason != null ? "sai" : t.Category ?? "none";
 }
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Xem lại hội thoại - MockviewAI</title>
+    <title>Xem lại từng câu - MockviewAI</title>
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
@@ -28,154 +39,142 @@
                 <i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Trở về lịch sử
             </a>
 
-            <header class="page-header interview-detail-heading">
-                <div class="page-header__content">
-                    <span class="page-header__eyebrow">HÀNH TRÌNH PHỎNG VẤN</span>
-                    <h1 class="page-header__title">Xem lại hội thoại</h1>
-                    <p class="page-header__description">Xem lại các câu hỏi, câu trả lời và đánh giá để cải thiện ở buổi phỏng vấn tiếp theo.</p>
-                    <div class="interview-detail-meta">
-                        <span><i class="fa-solid fa-briefcase" aria-hidden="true"></i> @m.Position</span>
-                        <span><i class="fa-regular fa-user" aria-hidden="true"></i> @m.InterviewerName</span>
-                        <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> @m.StartedAt.ToString("dd/MM")</span>
-                        <span><i class="fa-regular fa-comments" aria-hidden="true"></i> @m.QuestionCount câu hỏi</span>
+            <section class="profile-banner interview-detail-banner" aria-labelledby="detail-title">
+                <div class="profile-banner__identity">
+                    <h1 id="detail-title" class="profile-banner__name">Xem lại từng câu</h1>
+                    <ul class="interview-detail-meta" aria-label="Thông tin buổi phỏng vấn">
+                        <li>@m.Position</li>
+                        <li>@m.InterviewerName@(interviewerRole.Length > 0 ? ", " + interviewerRole : "")</li>
+                        <li>@m.QuestionCount câu</li>
+                        <li><time datetime="@m.StartedAt.ToString("yyyy-MM-dd")">@m.StartedAt.ToString("dd/MM")</time></li>
                         @if (m.IsLive)
                         {
-                            <span class="interview-detail-mode"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Thực chiến</span>
+                            <li class="interview-detail-meta__live">Thực chiến</li>
                         }
-                    </div>
+                    </ul>
                 </div>
-            </header>
-
-            <section class="interview-detail-summary" aria-label="Tóm tắt buổi phỏng vấn">
-                <div class="interview-detail-stats">
-                    <div class="interview-detail-stat">
-                        <span class="interview-detail-stat__label">Điểm tham khảo</span>
-                        <strong>@(m.HasScore ? m.TotalScore.ToString() : "—")</strong>
-                    </div>
-                    <div class="interview-detail-stat">
-                        <span class="interview-detail-stat__label">Nội dung</span>
-                        <strong>@(m.HasScore && m.HasContentScore ? m.ContentScore.ToString() : "—")</strong>
-                    </div>
-                    <div class="interview-detail-stat">
-                        <span class="interview-detail-stat__label">Cách nói</span>
-                        <strong>@(m.HasScore ? m.DeliveryScore.ToString() : "—")</strong>
-                    </div>
+                <dl class="interview-detail-scores">
+                    <div class="interview-detail-score is-total"><dt>Tổng điểm</dt><dd>@(m.HasScore ? m.TotalScore.ToString() : "—")</dd></div>
+                    <div class="interview-detail-score"><dt>Nội dung</dt><dd>@(m.HasScore && m.HasContentScore ? m.ContentScore.ToString() : "—")</dd></div>
+                    <div class="interview-detail-score"><dt>Cách nói</dt><dd>@(m.HasScore ? m.DeliveryScore.ToString() : "—")</dd></div>
                     @if (m.AnxietyIndicator > 0)
                     {
-                        <div class="interview-detail-stat">
-                            <span class="interview-detail-stat__label">Dấu hiệu lo lắng</span>
-                            <strong>@m.AnxietyIndicator <small>/10</small></strong>
-                        </div>
+                        <div class="interview-detail-score"><dt>Lo lắng</dt><dd>@m.AnxietyIndicator<small>/10</small></dd></div>
                     }
-                </div>
-                <div class="interview-detail-actions">
-                    <a href="/Interview/Create" class="button button--secondary interview-detail-action">
-                        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Luyện lại vị trí này
-                    </a>
-                    <form method="post" asp-controller="Home" asp-action="DeleteSession" asp-route-id="@m.SessionId"
-                          onsubmit="return confirm('Xóa buổi luyện này? Hành động không thể hoàn tác.');">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="interview-detail-delete">
-                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Xóa buổi này
-                        </button>
-                    </form>
-                </div>
+                </dl>
             </section>
 
             <div class="interview-detail-layout">
-                <aside class="interview-detail-side" aria-label="Danh sách câu hỏi">
-                    <div class="interview-detail-side__head">
-                        <h2>Danh sách câu hỏi</h2>
-                        <span>@m.QuestionCount câu</span>
-                    </div>
+                <aside class="interview-detail-card interview-detail-side" aria-labelledby="index-title">
+                    <h2 id="index-title">@m.QuestionCount câu hỏi</h2>
                     @if (!m.Turns.Any())
                     {
                         <p class="interview-detail-side__empty">Chưa có câu trả lời được lưu.</p>
                     }
                     else
                     {
-                        <nav class="interview-detail-index" aria-label="Chuyển đến câu hỏi">
+                        <ol class="interview-detail-index">
                             @foreach (var t in m.Turns)
                             {
-                                var category = t.InvalidReason != null ? "sai" : t.Category?.ToString() ?? "none";
-                                <a class="interview-detail-index__link" href="#cau-@t.Number">
-                                    <span class="interview-detail-dot is-@category" aria-hidden="true"></span>
-                                    <span class="interview-detail-index__text">
-                                        <strong>Câu @t.Number@(t.FollowUp != null ? " +" : "")</strong>
-                                        <small>@t.Question</small>
-                                    </span>
-                                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                                </a>
+                                var category = CategoryOf(t);
+                                var label = t.InvalidReason != null ? "Sai" : t.Category != null ? t.CategoryName : "Chưa xếp loại";
+                                <li>
+                                    <a class="interview-detail-index__link" href="#cau-@t.Number">
+                                        <span class="interview-detail-badge is-@category" aria-hidden="true">@(t.InvalidReason != null ? "✗" : t.Category != null ? t.CategoryIcon : "–")</span>
+                                        <span class="interview-detail-index__text">
+                                            <strong>Câu @t.Number@(t.FollowUp != null ? " +" : ""), @label</strong>
+                                            <small>@t.Question</small>
+                                        </span>
+                                    </a>
+                                </li>
                             }
-                        </nav>
+                        </ol>
                     }
+                    <div class="interview-detail-side__actions">
+                        <a href="/Interview/Create" class="button button--secondary">
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Luyện lại vị trí này
+                        </a>
+                        <form method="post" asp-controller="Home" asp-action="DeleteSession" asp-route-id="@m.SessionId"
+                              onsubmit="return confirm('Xóa buổi luyện này? Hành động không thể hoàn tác.');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="interview-detail-delete">
+                                <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Xoá buổi này
+                            </button>
+                        </form>
+                    </div>
                 </aside>
 
                 <div class="interview-detail-turns">
-                    <div class="interview-detail-section-header">
-                        <div>
-                            <span class="section-header__eyebrow">CHI TIẾT BUỔI PHỎNG VẤN</span>
-                            <h2 class="section-header__title">Hội thoại và đánh giá</h2>
-                        </div>
-                    </div>
                     @if (!m.Turns.Any())
                     {
-                        <div class="interview-detail-empty">
-                            <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
-                            <h3>Chưa có hội thoại</h3>
+                        <div class="interview-detail-card interview-detail-empty">
+                            <h2>Chưa có hội thoại</h2>
                             <p>Bạn đã dừng buổi phỏng vấn trước khi trả lời câu nào.</p>
                         </div>
                     }
                     @foreach (var t in m.Turns)
                     {
-                        var category = t.InvalidReason != null ? "sai" : t.Category?.ToString() ?? "none";
-                        <article class="interview-detail-turn" id="cau-@t.Number">
+                        var category = CategoryOf(t);
+                        <article class="interview-detail-card interview-detail-turn is-@category" id="cau-@t.Number" aria-labelledby="cau-@t.Number-title">
                             <div class="interview-detail-turn__head">
-                                <span class="interview-detail-turn__tags">
-                                    <span class="interview-detail-turn__number">Câu @t.Number</span>
-                                    @* [CV-QUESTIONS] Câu do AI soạn theo CV của người dùng *@
-                                    @if (t.IsCvQuestion)
-                                    {
-                                        <span class="interview-detail-cv-tag"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Câu hỏi theo CV</span>
-                                    }
-                                    @* [IT-ROLES] Câu kỹ thuật AI soạn cho vị trí chưa có bộ đề *@
-                                    @if (t.IsRoleQuestion)
-                                    {
-                                        <span class="interview-detail-cv-tag"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Câu hỏi theo vị trí (AI soạn)</span>
-                                    }
-                                </span>
-                                <span class="interview-detail-turn__marker is-@category"><span class="interview-detail-dot is-@category"></span> Đánh giá câu hỏi</span>
-                            </div>
-                            <div class="interview-detail-speaker">
-                                <span class="interview-detail-face @faceClass" aria-hidden="true">@faceLetter</span>
-                                <div><span class="interview-detail-speaker__name">@m.InterviewerName</span><span class="interview-detail-speaker__role">Người phỏng vấn</span></div>
-                            </div>
-                            <p class="interview-detail-question">@t.Question</p>
-                            <div class="interview-detail-answer">
-                                <div class="interview-detail-answer__label"><i class="fa-solid fa-user" aria-hidden="true"></i> Câu trả lời của bạn</div>
-                                <p class="@(t.Skipped ? "interview-detail-skipped" : "")">@(t.Skipped ? "(Đã bỏ qua câu này)" : t.Answer)</p>
-                                @if (!string.IsNullOrEmpty(t.VoiceText))
+                                <h2 class="interview-detail-turn__number" id="cau-@t.Number-title">Câu @t.Number</h2>
+                                @* [CV-QUESTIONS] Câu do AI soạn theo CV của người dùng *@
+                                @if (t.IsCvQuestion)
                                 {
-                                    <p class="interview-detail-voice"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> @t.VoiceText</p>
+                                    <span class="interview-detail-tag"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Câu hỏi theo CV</span>
                                 }
+                                @* [IT-ROLES] Câu kỹ thuật AI soạn cho vị trí chưa có bộ đề *@
+                                @if (t.IsRoleQuestion)
+                                {
+                                    <span class="interview-detail-tag"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Câu hỏi theo vị trí (AI soạn)</span>
+                                }
+                                @if (category != "none")
+                                {
+                                    <span class="interview-detail-verdict-chip">@(t.InvalidReason != null ? "✗ Sai" : $"{t.CategoryIcon} {t.CategoryName}")</span>
+                                }
+                            </div>
+
+                            @* Hội thoại: người phỏng vấn bên trái, bạn bên phải *@
+                            <div class="interview-detail-msg">
+                                <span class="interview-detail-face interview-detail-face--@faceKey" aria-hidden="true">@faceLetter</span>
+                                <p class="interview-detail-bubble"><span class="visually-hidden">@m.InterviewerName hỏi: </span>@t.Question</p>
+                            </div>
+                            <div class="interview-detail-msg is-me">
+                                <span class="interview-detail-face interview-detail-face--me" aria-hidden="true">Bạn</span>
+                                <div class="interview-detail-bubble">
+                                    <span class="visually-hidden">Bạn trả lời: </span>
+                                    <p class="@(t.Skipped ? "interview-detail-skipped" : "")">@(t.Skipped ? "(Đã bỏ qua câu này)" : t.Answer)</p>
+                                    @if (!string.IsNullOrEmpty(t.VoiceText))
+                                    {
+                                        <small class="interview-detail-voice"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> @t.VoiceText</small>
+                                    }
+                                </div>
                             </div>
 
                             @if (t.FollowUp != null)
                             {
                                 <div class="interview-detail-followup">
-                                    <span class="interview-detail-followup__eyebrow"><i class="fa-solid fa-reply" aria-hidden="true"></i> Câu hỏi bổ sung từ @m.InterviewerName</span>
-                                    @if (!string.IsNullOrEmpty(t.FollowUpPointText))
-                                    {
-                                        <p class="interview-detail-followup__why">Vì câu trả lời đầu chưa thấy ý: @t.FollowUpPointText</p>
-                                    }
-                                    <p class="interview-detail-question">@t.FollowUp.Question</p>
-                                    <div class="interview-detail-answer">
-                                        <div class="interview-detail-answer__label"><i class="fa-solid fa-user" aria-hidden="true"></i> Trả lời câu hỏi bổ sung</div>
-                                        <p class="@(t.FollowUp.Skipped ? "interview-detail-skipped" : "")">@(t.FollowUp.Skipped ? "(Đã bỏ qua câu hỏi thêm)" : t.FollowUp.Answer)</p>
-                                        @if (!string.IsNullOrEmpty(t.FollowUp.VoiceText))
+                                    <p class="interview-detail-followup__why">
+                                        @m.InterviewerName hỏi thêm@(string.IsNullOrEmpty(t.FollowUpPointText) ? "" : " vì câu trả lời đầu chưa thấy ý: ")
+                                        @if (!string.IsNullOrEmpty(t.FollowUpPointText))
                                         {
-                                            <p class="interview-detail-voice"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> @t.FollowUp.VoiceText</p>
+                                            <strong>@t.FollowUpPointText</strong>
                                         }
+                                    </p>
+                                    <div class="interview-detail-msg">
+                                        <span class="interview-detail-face interview-detail-face--@faceKey" aria-hidden="true">@faceLetter</span>
+                                        <p class="interview-detail-bubble"><span class="visually-hidden">@m.InterviewerName hỏi thêm: </span>@t.FollowUp.Question</p>
+                                    </div>
+                                    <div class="interview-detail-msg is-me">
+                                        <span class="interview-detail-face interview-detail-face--me" aria-hidden="true">Bạn</span>
+                                        <div class="interview-detail-bubble">
+                                            <span class="visually-hidden">Bạn trả lời: </span>
+                                            <p class="@(t.FollowUp.Skipped ? "interview-detail-skipped" : "")">@(t.FollowUp.Skipped ? "(Đã bỏ qua câu hỏi thêm)" : t.FollowUp.Answer)</p>
+                                            @if (!string.IsNullOrEmpty(t.FollowUp.VoiceText))
+                                            {
+                                                <small class="interview-detail-voice"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i> @t.FollowUp.VoiceText</small>
+                                            }
+                                        </div>
                                     </div>
                                     @if (t.FollowUp.InvalidReason != null)
                                     {
@@ -184,62 +183,71 @@
                                 </div>
                             }
 
+                            @* Khung đánh giá: viền trái theo màu nhãn *@
                             @if (t.InvalidReason != null)
                             {
-                                <div class="interview-detail-verdict is-sai">
-                                    <strong class="interview-detail-verdict__title"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Tính sai (0 điểm)</strong>
-                                    <p>@t.InvalidReason</p>
+                                <div class="interview-detail-verdict">
+                                    <div class="interview-detail-verdict__head"><strong>✗ Tính sai (0 điểm)</strong></div>
+                                    <p class="interview-detail-verdict__feedback"><b>Lý do:</b> <span>@t.InvalidReason</span></p>
                                 </div>
                             }
                             else if (t.Category != null)
                             {
-                                <div class="interview-detail-verdict is-@t.Category">
-                                    <div class="interview-detail-verdict__header">
-                                        <strong class="interview-detail-verdict__title">@t.CategoryIcon @t.CategoryName</strong>
+                                <div class="interview-detail-verdict">
+                                    <div class="interview-detail-verdict__head">
+                                        <strong>@t.CategoryIcon @t.CategoryName</strong>
                                         @if (!string.IsNullOrEmpty(t.MatchedPathText))
                                         {
                                             <span class="interview-detail-verdict__path">@t.MatchedPathText</span>
                                         }
                                     </div>
-                                    <p>@t.CategoryDescription</p>
+                                    <p class="interview-detail-verdict__desc">@t.CategoryDescription</p>
                                     @if (!string.IsNullOrEmpty(t.Feedback))
                                     {
-                                        <p class="interview-detail-verdict__feedback">@t.Feedback</p>
+                                        <p class="interview-detail-verdict__feedback"><b>Nhận xét:</b> <span>@t.Feedback</span></p>
                                     }
                                     @if (t.MetPoints.Any() || t.MissingPoints.Any())
                                     {
-                                        <ul class="interview-detail-points">
-                                            @foreach (var point in t.MetPoints)
-                                            {
-                                                <li class="interview-detail-points__met"><i class="fa-solid fa-check" aria-hidden="true"></i> @point</li>
-                                            }
-                                            @foreach (var point in t.MissingPoints)
-                                            {
-                                                <li class="interview-detail-points__missing"><i class="fa-solid fa-minus" aria-hidden="true"></i> @point</li>
-                                            }
-                                        </ul>
+                                        <div class="interview-detail-points">
+                                            <div class="interview-detail-points__group is-met">
+                                                <h3>Đã nêu</h3>
+                                                @if (t.MetPoints.Any())
+                                                {
+                                                    <ul>@foreach (var point in t.MetPoints) { <li>@point</li> }</ul>
+                                                }
+                                                else
+                                                {
+                                                    <p>Chưa nêu được ý chính nào.</p>
+                                                }
+                                            </div>
+                                            <div class="interview-detail-points__group is-missing">
+                                                <h3>Còn thiếu</h3>
+                                                @if (t.MissingPoints.Any())
+                                                {
+                                                    <ul>@foreach (var point in t.MissingPoints) { <li>@point</li> }</ul>
+                                                }
+                                                else
+                                                {
+                                                    <p>Đã đủ các ý chính.</p>
+                                                }
+                                            </div>
+                                        </div>
                                     }
                                 </div>
                             }
                         </article>
                     }
 
-                    <section class="interview-detail-ai" aria-labelledby="interview-ai-title">
-                        <div class="interview-detail-ai__heading">
-                            <span class="interview-detail-ai__icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                            <div>
-                                <span class="section-header__eyebrow">PHẢN HỒI CỦA AI</span>
-                                <h2 id="interview-ai-title">Nhận xét chung</h2>
-                            </div>
-                        </div>
+                    <section class="interview-detail-card interview-detail-summary" aria-labelledby="summary-title">
+                        <h2 id="summary-title">Nhận xét chung</h2>
                         <p>@(m.HasScore ? m.AiSummary : "Buổi này chưa được chấm điểm vì bạn dừng trước khi trả lời. Hãy luyện lại để nhận nhận xét của AI.")</p>
                         @if (m.Improvements.Any())
                         {
                             <h3>Đề xuất cải thiện</h3>
-                            <ul class="interview-detail-improvements">
+                            <ul>
                                 @foreach (var tip in m.Improvements)
                                 {
-                                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> @tip</li>
+                                    <li>@tip</li>
                                 }
                             </ul>
                         }
@@ -249,6 +257,7 @@
         </main>
     </div>
 
+    <partial name="Partials/_AppFooter" />
     <partial name="Partials/_Notify" />
 </body>
 </html>

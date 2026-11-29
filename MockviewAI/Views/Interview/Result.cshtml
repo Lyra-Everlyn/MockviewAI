@@ -5,12 +5,30 @@
     ViewData["Title"] = "Kết quả phỏng vấn";
     ViewData["ActiveNav"] = "practice";
 
+    var detailUrl = $"/Home/InterviewDetail/{Model.SessionId}";
+    var interviewerRole = Model.InterviewerName switch
+    {
+        "Linh" => "HR",
+        "Nam" => "Tech Lead",
+        "An" => "Project Manager",
+        _ => string.Empty
+    };
+
     var hasAnxiety = Model.AnxietyIndicator > 0;
     var anxietyChange = Model.PreviousAnxietyIndicator > 0
         ? Model.AnxietyIndicator - Model.PreviousAnxietyIndicator
         : 0;
     var anxietyLevelClass = Model.AnxietyIndicator <= 3 ? "is-low"
         : Model.AnxietyIndicator <= 6 ? "is-medium" : "is-high";
+
+    // Bốn nhãn xếp loại theo thứ tự hiển thị, kèm số câu
+    var legend = new[]
+    {
+        (Key: AnswerCategory.Correct, Count: Model.CorrectCount),
+        (Key: AnswerCategory.AlternativePath, Count: Model.AlternativePathCount),
+        (Key: AnswerCategory.Special, Count: Model.SpecialCount),
+        (Key: AnswerCategory.Wrong, Count: Model.WrongCount)
+    };
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -29,206 +47,208 @@
     <partial name="Partials/_AppNavigation" />
     <div class="app-layout__content">
         <main class="page-shell interview-result-page">
-            <header class="page-header interview-result-header">
-                <div class="page-header__content">
-                    <span class="page-header__eyebrow">TỔNG KẾT BUỔI PHỎNG VẤN</span>
-                    <h1 class="page-header__title">Kết quả phỏng vấn</h1>
-                    <p class="page-header__description">
-                        Xem điểm tham khảo, cách tiếp cận từng câu và gợi ý cải thiện cho lần phỏng vấn tiếp theo.
-                    </p>
-                    <div class="interview-result-meta">
-                        <span><i class="fa-solid fa-briefcase" aria-hidden="true"></i> @Model.Position</span>
-                        <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> @Model.StartedAt.ToString("dd/MM")</span>
-                        <span><i class="fa-regular fa-comments" aria-hidden="true"></i> @Model.QuestionCount câu hỏi</span>
-                        <span><i class="fa-regular fa-user" aria-hidden="true"></i> @Model.InterviewerName</span>
+            <section class="profile-banner interview-result-banner" aria-labelledby="result-title">
+                <div class="profile-banner__identity">
+                    <h1 id="result-title" class="profile-banner__name">Kết quả phỏng vấn</h1>
+                    <ul class="interview-result-meta" aria-label="Thông tin buổi phỏng vấn">
+                        <li>@Model.Position</li>
+                        <li>@Model.InterviewerName@(interviewerRole.Length > 0 ? ", " + interviewerRole : "")</li>
+                        <li>@Model.QuestionCount câu</li>
+                        <li><time datetime="@Model.StartedAt.ToString("yyyy-MM-dd")">@Model.StartedAt.ToString("dd/MM")</time></li>
                         @if (Model.IsLive)
                         {
-                            <span class="interview-result-meta__live"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Thực chiến</span>
+                            <li class="interview-result-meta__live">Thực chiến</li>
                         }
-                    </div>
+                    </ul>
                 </div>
-                <div class="interview-result-header__actions">
-                    <a class="button button--primary" href="/Home/InterviewDetail/@Model.SessionId">
-                        <i class="fa-regular fa-message" aria-hidden="true"></i> Xem lại hội thoại
-                    </a>
-                    <a class="button button--secondary" href="/Interview/Create">
-                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Phỏng vấn mới
+                <div class="interview-result-banner__actions">
+                    <a class="button button--secondary" href="/Interview/Create">Phỏng vấn mới</a>
+                    <a class="button button--primary button--icon" href="@detailUrl">
+                        <span class="button__icon" aria-hidden="true"><i class="fa-regular fa-message"></i></span>
+                        <span>Xem chi tiết</span>
                     </a>
                 </div>
-            </header>
+            </section>
 
-            @if (Model.HasCategories)
-            {
-                <section class="interview-result-card interview-result-record" aria-labelledby="answer-path-title">
-                    <div class="interview-result-card__heading">
-                        <span class="interview-result-card__icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
-                        <div>
-                            <span class="interview-result-eyebrow">PHÂN TÍCH TỪNG CÂU</span>
-                            <h2 id="answer-path-title">Cách bạn tiếp cận từng câu</h2>
-                        </div>
-                    </div>
-                    <p class="interview-result-record__description">
-                        Đây là phân loại cách trả lời, không phải thang điểm. “Hơi đặc biệt” và “Đặc biệt” vẫn là câu trả lời đúng theo một cách tiếp cận khác.
+            @* Cách tính điểm: xếp loại từng câu -> chấm nội dung + cách nói -> cộng lại *@
+            <section class="interview-result-card interview-result-score" aria-labelledby="score-title">
+                <div>
+                    <h2 id="score-title">Điểm của bạn được tính như thế nào</h2>
+                    <p class="interview-result-score__lead">AI đọc và xếp loại từng câu trả lời trước, sau đó mới chấm phần nội dung và cách nói cho cả buổi.</p>
+                </div>
+
+                @if (Model.IsPreliminaryScore)
+                {
+                    <p class="interview-result-notice interview-result-notice--warning">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        <span>AI đang bận nên nội dung được chấm sơ bộ theo bộ đề. Các câu trả lời theo hướng “Đặc biệt” có thể chưa được nhận ra đầy đủ.</span>
                     </p>
-                    @if (Model.FollowUpCount > 0)
-                    {
-                        <p class="interview-result-notice interview-result-notice--info">
-                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                            Người phỏng vấn đã hỏi thêm @Model.FollowUpCount lần để làm rõ ý còn thiếu. Câu trả lời bổ sung được tính vào câu chính.
-                        </p>
-                    }
-                    <div class="interview-result-tape" aria-label="Phân loại các câu trả lời">
-                        @for (int i = 0; i < Model.AnswerCategories.Count; i++)
-                        {
-                            var category = Model.AnswerCategories[i];
-                            var valid = AnswerCategory.IsValid(category);
-                            var categoryName = valid ? AnswerCategory.DisplayName(category) : "Chưa xếp loại / bỏ qua";
-                            <a href="/Home/InterviewDetail/@Model.SessionId#cau-@(i + 1)"
-                               class="interview-result-tape__item @(valid ? "is-" + category : "is-none")"
-                               title="Câu @(i + 1): @categoryName"
-                               aria-label="Câu @(i + 1): @categoryName">
-                                <strong>@(valid ? AnswerCategory.Icon(category) : "–")</strong>
-                                <small>Câu @(i + 1)</small>
-                            </a>
-                        }
-                    </div>
-                    <div class="interview-result-legend" aria-label="Tổng hợp phân loại">
-                        <span><i class="interview-result-dot is-dung" aria-hidden="true"></i> @Model.CorrectCount Đúng</span>
-                        <span><i class="interview-result-dot is-hoi_dac_biet" aria-hidden="true"></i> @Model.AlternativePathCount Hơi đặc biệt</span>
-                        <span><i class="interview-result-dot is-dac_biet" aria-hidden="true"></i> @Model.SpecialCount Đặc biệt</span>
-                        <span><i class="interview-result-dot is-sai" aria-hidden="true"></i> @Model.WrongCount Sai</span>
-                    </div>
-                    @if (Model.IsPreliminaryScore)
-                    {
-                        <p class="interview-result-notice interview-result-notice--warning">
-                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                            AI đang bận nên nội dung được chấm sơ bộ theo bộ đề, chưa nhận diện đầy đủ các câu trả lời theo hướng “Đặc biệt”.
-                        </p>
-                    }
-                </section>
-            }
+                }
 
-            <div class="interview-result-grid">
-                <div class="interview-result-primary-column">
-                    <section class="interview-result-card interview-result-score" aria-labelledby="result-score-title">
-                        <div class="interview-result-card__heading">
-                            <span class="interview-result-card__icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
-                            <div>
-                                <span class="interview-result-eyebrow">HIỆU SUẤT PHỎNG VẤN</span>
-                                <h2 id="result-score-title">Điểm đánh giá</h2>
-                            </div>
-                            <span class="interview-result-chip interview-result-chip--reference">Tham khảo</span>
-                        </div>
-                        <div class="interview-result-score__total">
-                            <strong>@(Model.HasScore ? Model.TotalScore.ToString() : "—")</strong>
-                            <span>/ 100 điểm</span>
-                        </div>
-                        @if (!Model.HasScore)
+                <ol class="interview-result-flow">
+                    <li class="interview-result-step interview-result-step--questions">
+                        <div class="interview-result-step__head"><span class="interview-result-step__number" aria-hidden="true">1</span><h3>Xếp loại từng câu</h3></div>
+                        @if (Model.AnswerCategories.Count > 0)
                         {
-                            <p class="interview-result-notice interview-result-notice--info">
-                                Buổi phỏng vấn kết thúc trước khi có câu trả lời, nên chưa đủ dữ liệu để tính điểm.
+                            <div class="interview-result-questions">
+                                @for (int i = 0; i < Model.AnswerCategories.Count; i++)
+                                {
+                                    var category = Model.AnswerCategories[i];
+                                    var valid = AnswerCategory.IsValid(category);
+                                    var name = valid ? AnswerCategory.DisplayName(category) : "Chưa xếp loại";
+                                    <a class="interview-result-question @(valid ? "is-" + category : "is-none")" href="@detailUrl#cau-@(i + 1)"
+                                       aria-label="Câu @(i + 1): @name. Xem chi tiết">
+                                        <span class="interview-result-question__icon" aria-hidden="true">@(valid ? AnswerCategory.Icon(category) : "–")</span>
+                                        <strong>Câu @(i + 1)</strong>
+                                        <small>@name</small>
+                                    </a>
+                                }
+                            </div>
+                            <p>
+                                Bấm vào một câu để xem câu hỏi, câu trả lời và nhận xét riêng của câu đó.
+                                @if (Model.FollowUpCount > 0)
+                                {
+                                    <text>@Model.InterviewerName đã hỏi thêm @Model.FollowUpCount lần; phần trả lời thêm được gộp vào câu chính.</text>
+                                }
                             </p>
                         }
                         else
                         {
-                            <div class="interview-result-metrics">
-                                <div class="interview-result-metric">
-                                    <div class="interview-result-metric__heading">
-                                        <span>Nội dung câu trả lời</span>
-                                        <strong>@(Model.HasContentScore ? Model.ContentScore.ToString() : "—")</strong>
-                                    </div>
-                                    <progress max="100" value="@(Model.HasContentScore ? Model.ContentScore : 0)" aria-label="Điểm nội dung"></progress>
-                                </div>
-                                <div class="interview-result-metric">
-                                    <div class="interview-result-metric__heading">
-                                        <span>Cách nói và diễn đạt</span>
-                                        <strong>@Model.DeliveryScore</strong>
-                                    </div>
-                                    <progress max="100" value="@Model.DeliveryScore" aria-label="Điểm cách nói"></progress>
-                                </div>
+                            <p>Buổi này chưa có câu trả lời nào được xếp loại.</p>
+                        }
+                    </li>
+
+                    <li class="interview-result-step interview-result-step--parts">
+                        <div class="interview-result-step__head"><span class="interview-result-step__number" aria-hidden="true">2</span><h3>Chấm hai phần</h3></div>
+                        <div class="interview-result-part">
+                            <div class="interview-result-part__head">
+                                <span>Nội dung <em>60%</em></span>
+                                <strong>@(Model.HasContentScore ? Model.ContentScore.ToString() : "—")</strong>
                             </div>
+                            <progress max="100" value="@(Model.HasContentScore ? Model.ContentScore : 0)" aria-label="Điểm nội dung"></progress>
+                            <p>Đúng trọng tâm, bố cục, ví dụ cụ thể, rõ ràng (mỗi tiêu chí 25 điểm). Câu vô nghĩa tính 0.</p>
+                        </div>
+                        <div class="interview-result-part interview-result-part--delivery">
+                            <div class="interview-result-part__head">
+                                <span>Cách nói <em>40%</em></span>
+                                <strong>@(Model.HasScore ? Model.DeliveryScore.ToString() : "—")</strong>
+                            </div>
+                            <progress max="100" value="@(Model.HasScore ? Model.DeliveryScore : 0)" aria-label="Điểm cách nói"></progress>
                             @if (Model.HasVoice)
                             {
-                                <div class="interview-result-voice">
-                                    <h3><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Phân tích giọng nói</h3>
-                                    <dl>
-                                        <div><dt>Âm lượng</dt><dd>@Model.VoiceLevelLabel</dd></div>
-                                        <div><dt>Thời gian nói nhỏ</dt><dd>@Model.QuietPercent%</dd></div>
-                                        <div><dt>Ngữ điệu</dt><dd>@Model.ToneLabel</dd></div>
-                                    </dl>
-                                </div>
+                                <ul class="interview-result-voice" aria-label="Phân tích giọng nói">
+                                    <li>Âm lượng: @Model.VoiceLevelLabel</li>
+                                    @if (Model.QuietPercent != null)
+                                    {
+                                        <li>Nói nhỏ @Model.QuietPercent% thời gian</li>
+                                    }
+                                    <li>Ngữ điệu: @Model.ToneLabel</li>
+                                </ul>
                             }
-                        }
-                        @if (Model.InvalidAnswerCount > 0)
-                        {
-                            <p class="interview-result-notice interview-result-notice--error">
-                                @Model.InvalidAnswerCount câu trả lời chưa đủ ý nghĩa được tính 0 điểm. Xem chi tiết ở “Xem lại hội thoại”.
-                            </p>
-                        }
-                        @if (Model.IsPreliminaryScore && !Model.HasCategories)
-                        {
-                            <p class="interview-result-notice interview-result-notice--warning">AI đang bận, nội dung được chấm sơ bộ theo bộ đề.</p>
-                        }
-                        @if (Model.HasScore && !Model.HasContentScore)
-                        {
-                            <p class="interview-result-notice interview-result-notice--warning">AI chưa đánh giá được nội dung; điểm tổng hiện chỉ tính phần cách nói.</p>
-                        }
-                        <p class="interview-result-score__foot">Cách tính thông thường: 60% nội dung + 40% cách nói.</p>
-                    </section>
-
-                    <section class="interview-result-card interview-result-feedback" aria-labelledby="result-feedback-title">
-                        <div class="interview-result-card__heading">
-                            <span class="interview-result-card__icon"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i></span>
-                            <div>
-                                <span class="interview-result-eyebrow">GỢI Ý CẢI THIỆN</span>
-                                <h2 id="result-feedback-title">Nhận xét chi tiết</h2>
-                            </div>
+                            else
+                            {
+                                <p>Tốc độ nói, từ đệm, độ dài câu trả lời và khoảng lặng.</p>
+                            }
                         </div>
-                        @if (!Model.HasScore)
-                        {
-                            <p class="interview-result-feedback__empty">Chưa có nhận xét cho buổi phỏng vấn này.</p>
-                        }
-                        else
-                        {
-                            @if (!string.IsNullOrWhiteSpace(Model.AiSummary))
-                            {
-                                <p class="interview-result-feedback__summary">@Model.AiSummary</p>
-                            }
-                            @if (Model.Strengths.Count > 0)
-                            {
-                                <div class="interview-result-feedback__group">
-                                    <h3><i class="fa-regular fa-circle-check" aria-hidden="true"></i> Điểm mạnh</h3>
-                                    <ul>@foreach (var item in Model.Strengths) { <li>@item</li> }</ul>
-                                </div>
-                            }
-                            @if (Model.Improvements.Count > 0)
-                            {
-                                <div class="interview-result-feedback__group interview-result-feedback__group--improve">
-                                    <h3><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> Nên cải thiện</h3>
-                                    <ul>@foreach (var item in Model.Improvements) { <li>@item</li> }</ul>
-                                </div>
-                            }
-                            @if (Model.DeliveryTips.Count > 0)
-                            {
-                                <div class="interview-result-feedback__group">
-                                    <h3><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Cách nói</h3>
-                                    <ul>@foreach (var item in Model.DeliveryTips) { <li>@item</li> }</ul>
-                                </div>
-                            }
-                        }
-                    </section>
-                </div>
+                    </li>
 
-                <aside class="interview-result-secondary-column" aria-label="Đánh giá và hành động">
-                    <section class="interview-result-card interview-result-anxiety" aria-labelledby="result-anxiety-title">
-                        <div class="interview-result-card__heading">
-                            <span class="interview-result-card__icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
-                            <div>
-                                <span class="interview-result-eyebrow">GÓC NHÌN THAM KHẢO</span>
-                                <h2 id="result-anxiety-title">Dấu hiệu lo lắng</h2>
+                    <li class="interview-result-step interview-result-total">
+                        <span class="interview-result-step__number" aria-hidden="true">3</span>
+                        <strong class="interview-result-total__value">@(Model.HasScore ? Model.TotalScore.ToString() : "—")</strong>
+                        <span class="interview-result-total__unit">/ 100 điểm</span>
+                        <span class="interview-result-total__tag">Tham khảo</span>
+                        <p>@(Model.HasScore && !Model.HasContentScore ? "Hiện chỉ tính phần cách nói" : "60% nội dung + 40% cách nói")</p>
+                    </li>
+                </ol>
+
+                @if (!Model.HasScore)
+                {
+                    <p class="interview-result-notice interview-result-notice--info">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>Buổi phỏng vấn kết thúc trước khi có câu trả lời, nên chưa đủ dữ liệu để tính điểm.</span>
+                    </p>
+                }
+                else if (!Model.HasContentScore)
+                {
+                    <p class="interview-result-notice interview-result-notice--warning">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        <span>AI chưa đánh giá được nội dung, nên điểm tổng hiện chỉ tính phần cách nói.</span>
+                    </p>
+                }
+                @if (Model.InvalidAnswerCount > 0)
+                {
+                    <p class="interview-result-notice interview-result-notice--error">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        <span>@Model.InvalidAnswerCount câu trả lời chưa đủ ý nghĩa nên được tính 0 điểm. Bấm vào câu đó để xem lý do.</span>
+                    </p>
+                }
+
+                @if (Model.HasCategories)
+                {
+                    <p class="interview-result-notice interview-result-notice--info">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>Nhãn là <strong>cách bạn trả lời</strong>, không phải điểm của câu. “Hơi đặc biệt” và “Đặc biệt” vẫn là câu trả lời đúng, chỉ khác hướng tiếp cận.</span>
+                    </p>
+                    <ul class="interview-result-legend" aria-label="Ý nghĩa các nhãn">
+                        @foreach (var item in legend)
+                        {
+                            <li class="interview-result-legend__item is-@item.Key">
+                                <span class="interview-result-question__icon" aria-hidden="true">@AnswerCategory.Icon(item.Key)</span>
+                                <strong>@AnswerCategory.DisplayName(item.Key) <span>@item.Count câu</span></strong>
+                                <small>@AnswerCategory.Description(item.Key)</small>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <div class="interview-result-grid">
+                <section class="interview-result-card interview-result-feedback" aria-labelledby="feedback-title">
+                    <h2 id="feedback-title">Nhận xét</h2>
+                    @if (!Model.HasScore)
+                    {
+                        <p class="interview-result-feedback__empty">Chưa có nhận xét cho buổi phỏng vấn này.</p>
+                    }
+                    else
+                    {
+                        @if (!string.IsNullOrWhiteSpace(Model.AiSummary))
+                        {
+                            <p class="interview-result-feedback__summary">@Model.AiSummary</p>
+                        }
+                        @if (Model.Strengths.Count > 0)
+                        {
+                            <div class="interview-result-feedback__group is-strength">
+                                <h3>Điểm mạnh</h3>
+                                <ul>@foreach (var item in Model.Strengths) { <li>@item</li> }</ul>
                             </div>
-                        </div>
-                        <p class="interview-result-anxiety__subtitle">Ước tính theo thang 1–10</p>
+                        }
+                        @if (Model.Improvements.Count > 0)
+                        {
+                            <div class="interview-result-feedback__group is-improve">
+                                <h3>Nên cải thiện</h3>
+                                <ul>@foreach (var item in Model.Improvements) { <li>@item</li> }</ul>
+                            </div>
+                        }
+                        @if (Model.DeliveryTips.Count > 0)
+                        {
+                            <div class="interview-result-feedback__group is-delivery">
+                                <h3>Cách nói</h3>
+                                <ul>@foreach (var item in Model.DeliveryTips) { <li>@item</li> }</ul>
+                            </div>
+                        }
+                    }
+                    <div class="interview-result-feedback__foot">
+                        <p>Muốn biết câu nào cần sửa? Xem câu hỏi, câu trả lời và nhận xét riêng của từng câu.</p>
+                        <a class="button button--primary button--icon" href="@detailUrl">
+                            <span class="button__icon" aria-hidden="true"><i class="fa-regular fa-message"></i></span>
+                            <span>Xem chi tiết</span>
+                        </a>
+                    </div>
+                </section>
+
+                <aside class="interview-result-side" aria-label="Thông tin thêm">
+                    <section class="interview-result-card interview-result-anxiety" aria-labelledby="anxiety-title">
+                        <h2 id="anxiety-title">Dấu hiệu lo lắng</h2>
                         @if (hasAnxiety)
                         {
                             <div class="interview-result-anxiety__value">
@@ -241,36 +261,26 @@
                                     @(anxietyChange < 0 ? $"Giảm {-anxietyChange} so với buổi trước" : anxietyChange > 0 ? $"Tăng {anxietyChange} so với buổi trước" : "Bằng buổi trước")
                                 </p>
                             }
-                            <p class="interview-result-anxiety__note">Ước tính từ từ đệm, khoảng lặng và tốc độ nói; không phải đánh giá y tế.</p>
+                            <p>Ước tính từ từ đệm, khoảng lặng và tốc độ nói. Không phải đánh giá y tế.</p>
                         }
                         else
                         {
-                            <p class="interview-result-notice interview-result-notice--info">Chưa đủ dữ liệu để ước tính. Hãy trả lời ít nhất một câu hỏi.</p>
+                            <p>Chưa đủ dữ liệu để ước tính. Hãy trả lời ít nhất một câu hỏi.</p>
                         }
                     </section>
 
-                    @if (Model.EmailRequested)
-                    {
-                        <p class="interview-result-notice interview-result-notice--info interview-result-email">
-                            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
-                            Kết quả này cũng được gửi đến email tài khoản của bạn.
-                        </p>
-                    }
-
-                    <section class="interview-result-card interview-result-next" aria-labelledby="result-next-title">
-                        <h2 id="result-next-title">Bước tiếp theo</h2>
-                        <p>Tiếp tục luyện tập hoặc xem lại những câu trả lời để chuẩn bị tốt hơn cho lần sau.</p>
-                        <div class="interview-result-next__actions">
-                            <a class="button button--primary" href="/Interview/Create"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Phỏng vấn buổi mới</a>
-                            <a class="button button--secondary" href="/Home/InterviewDetail/@Model.SessionId"><i class="fa-regular fa-message" aria-hidden="true"></i> Xem lại hội thoại</a>
-                            <a class="interview-result-next__feedback" href="/Feedback"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> Góp ý cho bản 2.0.0</a>
-                        </div>
+                    <section class="interview-result-card interview-result-more" aria-label="Email và góp ý">
+                        @if (Model.EmailRequested)
+                        {
+                            <p><i class="fa-regular fa-envelope" aria-hidden="true"></i> Kết quả này cũng đã gửi tới email tài khoản của bạn.</p>
+                        }
+                        <a class="text-link" href="/Feedback">Góp ý để MockviewAI tốt hơn</a>
                     </section>
                 </aside>
             </div>
         </main>
     </div>
-    <partial name="Partials/_AppFooter" />
+    
     <partial name="Partials/_Notify" />
 </body>
 </html>
