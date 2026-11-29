@@ -1,879 +1,681 @@
-﻿/* MockviewAI | Phòng phỏng vấn
-   Câu hỏi, câu trả lời, đồng hồ Thực chiến, nút điều khiển và hộp thoại của Views/Home/InterviewRoom.cshtml. */
+﻿/* MockviewAI | Phòng phỏng vấn + trang Đang chấm điểm
+   Thanh trên mỏng, thẻ câu hỏi, khung trả lời, nút điều khiển, hộp thoại. Màu nằm trong themes/*.css.
+   Trạng thái do InterviewRoom.js bật: .status-tag.is-listening / .is-waiting, .wave.is-hearing, .transcript-text.is-draft,
+   .live-timer[data-low], .seg.done / .now, .mic-test-status.ok / .error, #room-message.is-success / .is-error. */
 
 .interview-room-page [hidden] {
     display: none !important;
 }
 
-/* #region Tiêu đề trang */
-.interview-room-shell {
-    width: min(var(--layout-max-width),calc(100% - 48px));
-    margin-inline: auto;
-    padding-block: 40px 72px;
-}
-
-.interview-room-header {
+/* #region Thanh trên + dải tiến độ */
+.room-bar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    margin-bottom: 25px;
+    gap: 16px;
+    padding: 14px 28px;
+    border-bottom: 1px solid;
 }
 
-.interview-room-header__eyebrow {
-    display: block;
-    color: var(--color-muted);
-    font-size: 11px;
+.room-bar__brand {
+    font-size: 18px;
     font-weight: 800;
-    letter-spacing: .12em;
-    margin-bottom: 7px;
 }
 
-.interview-room-header__title {
-    font-size: clamp(30px,4vw,38px);
-    line-height: 1.15;
-    letter-spacing: -.04em;
+.room-bar__step {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
     font-weight: 800;
-    color: var(--color-text);
+    white-space: nowrap;
 }
 
-.interview-room-header__description {
+.room-bar__position {
+    overflow: hidden;
     font-size: 14px;
-    margin-top: 9px;
-    color: var(--color-muted);
-    line-height: 1.6;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.interview-room-header__actions {
+.room-bar__actions {
     display: flex;
     align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
 }
 
-.interview-room-header__mode {
-    display: inline-flex;
-    gap: 7px;
-    align-items: center;
+.room-bar__mode {
+    padding: 6px 12px;
+    border-radius: 999px;
     font-size: 12px;
     font-weight: 800;
-    border-radius: 999px;
-    padding: 8px 12px;
+    white-space: nowrap;
 }
 
-    .interview-room-header__mode.is-practice {
-        background: var(--color-mode-practice-soft);
-        color: var(--color-mode-practice);
-    }
+.room-bar__stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
 
-    .interview-room-header__mode.is-live {
-        background: var(--color-mode-live-soft);
-        color: var(--color-mode-live);
-    }
+.room-progress {
+    padding: 0 28px;
+    border-bottom: 1px solid;
+}
+
+.room-progress .tape {
+    display: flex;
+    gap: 4px;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 10px 0 12px;
+}
+
+.room-progress .seg {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    transition: background-color .2s ease;
+}
 /* #endregion */
 
-/* #region Tiến độ */
-.interview-room-progress {
-    padding: 19px 22px;
-    margin-bottom: 18px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 16px;
+/* #region Khung giữa */
+.room-stage {
+    display: grid;
+    gap: 18px;
+    width: min(880px, calc(100% - 48px));
+    margin: 28px auto 60px;
+}
+
+.room-card {
+    padding: 26px 28px;
+    border: var(--border-card, 1px) solid var(--color-card-border, var(--color-border));
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
 }
+/* #endregion */
 
-.interview-room-progress__head {
+/* #region Thẻ câu hỏi */
+.room-asker {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--color-muted);
-    margin-bottom: 14px;
+    align-items: center;
+    gap: 12px 14px;
 }
 
-.interview-room-progress .badge-step {
-    display: inline-flex;
-    padding: 6px 11px;
-    border-radius: 9px;
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-    font-size: 12px;
+.room-face {
+    display: grid;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 19px;
     font-weight: 800;
 }
 
-.interview-room-progress .tape {
-    display: flex;
-    gap: 5px;
+.room-asker__text strong,
+.room-asker__text small {
+    display: block;
 }
 
-.interview-room-progress .seg {
-    height: 9px;
-    flex: 1;
-    min-width: 0;
-    border-radius: 5px;
-    background: var(--color-border-strong);
-    transition: background .2s;
+.room-asker__text strong {
+    font-size: 17px;
 }
 
-    .interview-room-progress .seg.done {
-        background: var(--color-mode-practice-border);
-    }
-
-    .interview-room-progress .seg.now {
-        background: var(--color-mode-practice);
-    }
-
-.interview-room-page:has(.interview-room-stage.is-live) .interview-room-progress .seg.done {
-    background: var(--color-mode-live-border);
+.room-asker__text small {
+    font-size: 13px;
 }
 
-.interview-room-page:has(.interview-room-stage.is-live) .interview-room-progress .seg.now {
-    background: var(--color-mode-live);
-}
-
-.interview-room-progress .progress-track {
-    height: 6px;
-    overflow: hidden;
-    background: var(--color-border);
-    border-radius: 999px;
-}
-
-.interview-room-progress .progress-fill {
-    height: 100%;
-    background: var(--color-primary);
-    transition: width .2s;
-}
-/* #endregion */
-
-/* #region Người phỏng vấn và câu hỏi */
-.interview-room-stage {
-    position: relative;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 20px;
-    padding: 30px 34px 28px;
-    min-width: 0;
-    box-shadow: var(--shadow-panel);
-}
-
-    .interview-room-stage .asker {
-        display: flex;
-        align-items: center;
-        gap: 13px;
-        flex-wrap: wrap;
-        padding-bottom: 22px;
-        border-bottom: 1px solid var(--color-border);
-        margin-bottom: 24px;
-    }
-
-    .interview-room-stage .face {
-        display: grid;
-        flex: 0 0 49px;
-        width: 49px;
-        height: 49px;
-        place-items: center;
-        border-radius: 14px;
-        background: var(--color-persona-linh-soft);
-        color: var(--color-persona-linh);
-        font-size: 19px;
-        font-weight: 800;
-    }
-
-        .interview-room-stage .face.f-nam {
-            background: var(--color-persona-nam-soft);
-            color: var(--color-persona-nam);
-        }
-
-        .interview-room-stage .face.f-an {
-            background: var(--color-persona-an-soft);
-            color: var(--color-persona-an);
-        }
-
-    .interview-room-stage .asker-text {
-        flex: 1;
-        min-width: 120px;
-    }
-
-    .interview-room-stage .who {
-        color: var(--color-text);
-        font-size: 15px;
-        font-weight: 800;
-    }
-
-    .interview-room-stage .role {
-        color: var(--color-muted);
-        font-size: 12px;
-        margin-top: 2px;
-    }
-
-    /* Nhãn trạng thái: mặc định "Đang hỏi..." (vàng) */
-    .interview-room-stage .status-tag {
-        display: inline-flex;
-        align-items: center;
-        border: 1px solid var(--color-warning-border);
-        background: var(--color-warning-soft);
-        color: var(--color-warning);
-        padding: 6px 10px;
-        font-size: 11px;
-        font-weight: 750;
-        border-radius: 999px;
-    }
-
-        .interview-room-stage .status-tag.is-waiting {
-            background: var(--color-surface-soft);
-            color: var(--color-muted);
-            border-color: var(--color-border);
-        }
-
-        .interview-room-stage .status-tag.is-listening {
-            background: var(--color-success-soft);
-            color: var(--color-success);
-            border-color: var(--color-success-border);
-        }
-
-    .interview-room-stage .replay {
-        display: inline-flex;
-        gap: 8px;
-        align-items: center;
-        justify-content: center;
-        padding: 9px 13px;
-        border-radius: 10px;
-        background: var(--color-primary-soft);
-        color: var(--color-primary);
-        font-weight: 750;
-        font-size: 12px;
-        cursor: pointer;
-    }
-
-        .interview-room-stage .replay:hover {
-            background: var(--color-primary-soft-strong);
-        }
-
-        .interview-room-stage .replay:disabled {
-            opacity: .5;
-            cursor: not-allowed;
-        }
-
-    /* Lời phản hồi của người phỏng vấn trước câu tiếp theo */
-    .interview-room-stage .interviewer-reaction {
-        width: fit-content;
-        max-width: 100%;
-        margin: 0 0 11px;
-        padding: 10px 14px;
-        border: 1px solid var(--color-border);
-        border-radius: 12px 12px 12px 4px;
-        background: var(--color-primary-soft);
-        color: var(--color-text);
-        font-size: 14px;
-        line-height: 1.6;
-    }
-
-        .interview-room-stage .interviewer-reaction strong {
-            color: var(--color-primary);
-        }
-
-    .interview-room-stage .followup-note {
-        width: fit-content;
-        margin: 0 0 11px;
-        padding: 7px 11px;
-        border: 1px solid var(--color-special-border);
-        background: var(--color-special-soft);
-        color: var(--color-special);
-        font-size: 12px;
-        border-radius: 9px;
-        font-weight: 700;
-    }
-
-    .interview-room-stage .question {
-        color: var(--color-text);
-        font-size: clamp(20px,2.5vw,27px);
-        font-weight: 800;
-        letter-spacing: -.025em;
-        line-height: 1.5;
-        margin: 0 0 22px;
-    }
-
-    .interview-room-stage .voice-note {
-        color: var(--color-muted);
-        font-size: 12px;
-        margin: -9px 0 17px;
-    }
-/* #endregion */
-
-/* #region Đồng hồ Thực chiến */
-    .interview-room-stage .live-timer {
-        margin: 0 0 22px;
-        padding: 15px 18px;
-        display: grid;
-        grid-template-columns: minmax(0,1fr) auto;
-        align-items: center;
-        gap: 10px;
-        border: 1px solid var(--color-mode-live-border);
-        background: var(--color-mode-live-soft);
-        border-radius: 12px;
-    }
-
-    .interview-room-stage .live-phase {
-        font-size: 13px;
-        font-weight: 750;
-        color: var(--color-mode-live);
-    }
-
-    .interview-room-stage .live-clock {
-        color: var(--color-mode-live);
-        font-weight: 850;
-        font-size: 27px;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .interview-room-stage .live-bar {
-        grid-column: 1/-1;
-        height: 7px;
-        overflow: hidden;
-        background: var(--color-mode-live-track);
-        border-radius: 999px;
-    }
-
-        .interview-room-stage .live-bar i {
-            display: block;
-            height: 100%;
-            background: var(--color-mode-live);
-            width: 100%;
-            transition: width .2s;
-        }
-
-    /* Còn dưới 20 giây trả lời */
-    .interview-room-stage .live-timer[data-low="1"] {
-        background: var(--color-danger-soft);
-        border-color: var(--color-danger-border);
-    }
-
-        .interview-room-stage .live-timer[data-low="1"] .live-clock {
-            color: var(--color-danger);
-        }
-/* #endregion */
-
-/* #region Câu trả lời */
-    .interview-room-stage .answer {
-        position: relative;
-        margin: 0;
-        padding: 19px 20px;
-        min-height: 154px;
-        border: 1px solid var(--color-border);
-        background: var(--color-surface-soft);
-        border-radius: 15px;
-        transition: border-color .2s, background .2s;
-    }
-
-    /* Đang ghi âm: viền cam */
-    .interview-room-stage:has(.status-tag.is-listening) .answer {
-        border-color: var(--color-mode-live-border);
-        background: var(--color-mode-live-soft);
-    }
-
-    .interview-room-stage .ans-head {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 9px;
-        margin-bottom: 13px;
-    }
-
-    .interview-room-stage .ans-label {
-        color: var(--color-text);
-        font-size: 13px;
-        font-weight: 800;
-    }
-
-    .interview-room-stage .rec {
-        display: none;
-        padding: 5px 8px;
-        border-radius: 999px;
-        background: var(--color-surface);
-        color: var(--color-mode-live);
-        font-size: 10px;
-        font-weight: 800;
-    }
-
-    .interview-room-stage:has(.status-tag.is-listening) .rec {
-        display: inline-flex;
-    }
-
-    .interview-room-stage .voice-level {
-        background: var(--color-info-soft);
-        border-radius: 7px;
-        padding: 4px 8px;
-        color: var(--color-info);
-        font-size: 11px;
-        font-weight: 750;
-        margin-left: auto;
-    }
-
-        .interview-room-stage .voice-level[data-level="warn"] {
-            background: var(--color-warning-soft);
-            color: var(--color-warning);
-        }
-
-    .interview-room-stage .transcript-text {
-        min-height: 48px;
-        font-size: 15px;
-        line-height: 1.7;
-        color: var(--color-text-soft);
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-        .interview-room-stage .transcript-text .interim {
-            color: var(--color-subtle);
-        }
-
-    /* Bản nháp của trình duyệt, chờ bản chuẩn hoá từ server */
-    .interview-room-stage .transcript-text.is-draft {
-        color: var(--color-muted);
-        font-style: italic;
-    }
-
-        .interview-room-stage .transcript-text.is-draft .interim {
-            color: var(--color-subtle);
-        }
-
-    .interview-room-stage .transcript-meta {
-        color: var(--color-muted);
-        font-size: 12px;
-        line-height: 1.6;
-        margin-top: 8px;
-    }
-
-    .interview-room-stage .answer-input {
-        width: 100%;
-        resize: vertical;
-        min-height: 130px;
-        padding: 12px 14px;
-        background: var(--color-surface);
-        color: var(--color-text);
-        border: 1px solid var(--color-border-strong);
-        border-radius: 10px;
-        font-size: 14px;
-        line-height: 1.65;
-        outline: none;
-    }
-
-        .interview-room-stage .answer-input:focus {
-            border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px var(--color-primary-soft);
-        }
-
-    .interview-room-stage .wave {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 3px;
-        height: 45px;
-        margin: 13px 0;
-        padding: 7px;
-        border: 1px dashed var(--color-border-strong);
-        border-radius: 10px;
-        background: var(--color-surface);
-    }
-
-        .interview-room-stage .wave span, .modal-box .wave span {
-            display: block;
-            width: 5px;
-            height: 10%;
-            min-height: 4px;
-            border-radius: 4px;
-            background: var(--color-subtle);
-            transition: height .08s linear;
-        }
-
-        .interview-room-stage .wave.is-hearing span, .modal-box .wave.is-hearing span {
-            background: var(--color-primary);
-        }
-
-    .interview-room-stage .volume-hint {
-        display: flex;
-        gap: 8px;
-        padding: 10px 12px;
-        margin-top: 9px;
-        border-radius: 9px;
-        background: var(--color-warning-soft);
-        color: var(--color-warning);
-        font-size: 12px;
-    }
-
-    .interview-room-stage .btn-clear-answer {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        margin-top: 13px;
-        padding: 8px 12px;
-        border: 1px solid var(--color-danger-border);
-        border-radius: 9px;
-        color: var(--color-danger);
-        background: var(--color-danger-soft);
-        font-size: 12px;
-        font-weight: 750;
-        cursor: pointer;
-    }
-
-        .interview-room-stage .btn-clear-answer:hover {
-            background: var(--color-danger-soft-strong);
-        }
-
-    .interview-room-stage .last-answer {
-        margin-top: 14px;
-        padding: 12px 14px;
-        color: var(--color-success);
-        background: var(--color-success-soft);
-        border: 1px solid var(--color-success-border);
-        border-radius: 10px;
-        font-size: 13px;
-        line-height: 1.65;
-    }
-
-    .interview-room-stage .dock {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
-        margin-top: 22px;
-    }
-/* #endregion */
-
-/* #region Nút và thông báo */
-.interview-room-page .room-btn {
+.status-tag {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 8px;
-    min-height: 43px;
-    padding: 11px 16px;
-    border: 1px solid transparent;
-    border-radius: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
     font-size: 13px;
-    line-height: 1.4;
-    text-align: center;
-    font-weight: 750;
-    cursor: pointer;
-    transition: background .18s,border-color .18s,transform .18s;
+    font-weight: 700;
 }
 
-    .interview-room-page .room-btn:disabled {
-        opacity: .45;
-        cursor: not-allowed;
+    .status-tag::before {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
     }
 
-.interview-room-page .room-btn--primary {
-    background: var(--color-primary);
-    color: var(--color-primary-text);
-}
-
-    .interview-room-page .room-btn--primary:hover:not(:disabled) {
-        background: var(--color-primary-hover);
+    .status-tag.is-listening::before {
+        animation: room-pulse 1.2s ease-in-out infinite;
     }
 
-.interview-room-page .room-btn--ghost {
-    background: var(--color-surface);
-    color: var(--color-text-soft);
-    border-color: var(--color-border-strong);
-}
-
-    .interview-room-page .room-btn--ghost:hover:not(:disabled) {
-        background: var(--color-surface-soft);
-        border-color: var(--color-primary);
-    }
-
-.interview-room-page .room-btn--mic {
-    background: var(--color-mode-practice);
-    color: var(--color-on-mode-practice);
-    min-width: 156px;
-}
-
-    .interview-room-page .room-btn--mic:hover:not(:disabled) {
-        background: var(--color-mode-practice-hover);
-    }
-
-/* Đang ghi âm hoặc chế độ Thực chiến: nút micro màu cam */
-.interview-room-stage:has(.status-tag.is-listening) .room-btn--mic,
-.interview-room-stage.is-live .room-btn--mic,
-.interview-room-stage:has(.status-tag.is-listening) .room-btn--mic:hover:not(:disabled),
-.interview-room-stage.is-live .room-btn--mic:hover:not(:disabled) {
-    background: var(--color-mode-live);
-    color: var(--color-on-mode-live);
-}
-
-.interview-room-page .room-btn--stop {
-    background: var(--color-danger-soft);
-    color: var(--color-danger);
-    border-color: var(--color-danger-border);
-}
-
-    .interview-room-page .room-btn--stop:hover:not(:disabled) {
-        background: var(--color-danger-soft-strong);
-    }
-
-.interview-room-page .room-btn--danger {
-    background: var(--color-danger);
-    color: var(--color-on-danger);
-}
-
-    .interview-room-page .room-btn--danger:hover:not(:disabled) {
-        background: var(--color-danger-hover);
-    }
-
-.interview-room-page .room-btn:focus-visible, .interview-room-page button:focus-visible {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 3px;
-}
-
-.interview-room-stage .helper-text {
-    margin-top: 13px;
-    color: var(--color-muted);
-    font-size: 13px;
-}
-
-    .interview-room-stage .helper-text.is-success {
-        color: var(--color-success);
-    }
-
-    .interview-room-stage .helper-text.is-error {
-        color: var(--color-danger);
-    }
-
-.interview-room-stage .score-retry {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 12px;
-}
-
-.interview-room-stage .tips {
-    padding: 13px 15px;
-    background: var(--color-primary-soft);
-    border-radius: 11px;
-    color: var(--color-text-soft);
-    font-size: 12px;
-    line-height: 1.65;
-    margin-top: 21px;
-}
-
-.interview-room-stage.is-live .tips {
-    background: var(--color-mode-live-soft);
-    color: var(--color-mode-live);
-}
-/* #endregion */
-
-/* #region Hộp thoại (dừng buổi, kiểm tra micro) */
-.interview-room-page .modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: none;
+.room-replay {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: var(--color-loading-backdrop);
-    backdrop-filter: blur(4px);
-}
-
-.interview-room-page .modal-box {
-    width: min(100%, 470px);
-    max-height: calc(100dvh - 40px);
-    overflow: auto;
-    padding: 28px;
-    background: var(--color-surface);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-radius: 20px;
-    box-shadow: var(--shadow-loading-dialog);
-    text-align: left;
-}
-
-.interview-room-page .modal-title {
-    color: var(--color-text);
-    font-size: 22px;
-    font-weight: 850;
-    letter-spacing: -.03em;
-}
-
-.interview-room-page .modal-desc {
-    color: var(--color-muted);
+    gap: 8px;
+    min-height: 42px;
+    margin-left: auto;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
     font-size: 14px;
-    line-height: 1.7;
-    margin: 9px 0 20px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
-.interview-room-page .modal-actions {
-    display: flex;
-    gap: 10px;
-    align-items: stretch;
-    margin-top: 18px;
-}
-
-    .interview-room-page .modal-actions .room-btn {
-        flex: 1;
-    }
-
-.interview-room-page .modal-box > .room-btn {
-    width: 100%;
-}
-
-.interview-room-page .browser-warning {
-    margin: 0 0 13px;
-    color: var(--color-warning);
-    background: var(--color-warning-soft);
-    border-radius: 9px;
-    padding: 11px;
-    font-size: 12px;
+.interviewer-reaction {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
     line-height: 1.55;
 }
 
-.interview-room-page .modal-box .wave {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: 50px;
-    padding: 8px;
-    margin-bottom: 13px;
-    background: var(--color-surface-soft);
-    border: 1px dashed var(--color-border-strong);
-    border-radius: 10px;
-}
-
-.interview-room-page .mic-test-box {
-    min-height: 64px;
-    background: var(--color-surface-soft);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    color: var(--color-text-soft);
+.followup-note {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 12px;
+    border-radius: 999px;
     font-size: 13px;
-    line-height: 1.6;
+    font-weight: 700;
 }
 
-.interview-room-page .mic-test-status {
-    min-height: 20px;
-    margin: 9px 0;
-    color: var(--color-muted);
+.room-question__text {
+    margin-top: 14px;
+    font-size: clamp(21px, 2.4vw, 26px);
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+}
+
+.voice-note {
+    margin-top: 10px;
+    font-size: 13px;
+}
+/* #endregion */
+
+/* #region Đồng hồ Thực chiến */
+.live-timer {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 18px;
+}
+
+.live-phase {
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.live-clock {
+    font-size: 28px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-bar {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+}
+
+    .live-bar i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        transition: width .2s linear;
+    }
+/* #endregion */
+
+/* #region Khung trả lời */
+.room-answer {
+    display: grid;
+    gap: 12px;
+    padding: 20px 22px;
+    border: 3px dashed;
+    border-radius: var(--radius-card);
+    transition: border-color .15s ease;
+}
+
+.room-stage:has(.status-tag.is-listening) .room-answer {
+    border-style: solid;
+}
+
+.room-answer__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.room-answer__label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.room-answer__rec {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+    .room-answer__rec::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+.room-stage:has(.status-tag.is-listening) .room-answer__rec {
+    display: inline-flex;
+}
+
+.voice-level {
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
 }
 
-    .interview-room-page .mic-test-status.ok {
-        color: var(--color-success);
+.transcript-text {
+    font-size: 16px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+    .transcript-text.is-draft {
+        font-style: italic;
     }
 
-    .interview-room-page .mic-test-status.error {
-        color: var(--color-danger);
-    }
-
-.interview-room-page .mic-level {
-    color: var(--color-text-soft);
+.transcript-meta {
     font-size: 12px;
-    font-weight: 750;
-    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.answer-input {
+    width: 100%;
+    min-height: 130px;
+    padding: 12px 14px;
+    border: 2px solid;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.65;
+    resize: vertical;
+}
+
+    .answer-input:focus {
+        outline: none;
+    }
+
+.wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 44px;
+}
+
+    .wave span {
+        display: block;
+        width: 5px;
+        height: 10%;
+        min-height: 4px;
+        border-radius: 3px;
+        transition: height .08s linear;
+    }
+
+.volume-hint {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.room-answer #btn-clear-answer {
+    justify-self: start;
+}
+
+.last-answer {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.55;
 }
 /* #endregion */
 
-/* #region Responsive */
-@media (max-width:768px) {
-    .interview-room-shell {
-        width: calc(100% - 30px);
-        padding-block: 24px 38px;
+/* #region Nút */
+.room-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* Nút micro: bong bóng icon, chuyển màu cam khi đang ghi âm */
+.room-mic {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 0 28px 0 8px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .1s ease;
+}
+
+    .room-mic:active:not(:disabled) {
+        transform: translateY(2px);
     }
 
-    .interview-room-header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 13px;
-        margin-bottom: 17px;
+.room-mic__icon {
+    display: grid;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 17px;
+}
+
+.room-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 20px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.room-btn--small {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.room-btn:disabled,
+.room-mic:disabled,
+.room-replay:disabled,
+.room-bar__stop:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.helper-text {
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+.score-retry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+    .score-retry:not(:has(button:not([hidden]))) {
+        display: none;
     }
 
-    .interview-room-header__title {
-        font-size: 30px;
+.room-tips {
+    font-size: 13px;
+    text-align: center;
+}
+/* #endregion */
+
+/* #region Hộp thoại (dừng buổi, kiểm tra micro). JS đặt style.display = flex / none */
+.room-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.room-modal__box {
+    display: grid;
+    gap: 12px;
+    width: min(460px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 28px;
+    border: var(--border-card, 1px) solid var(--color-card-border, var(--color-border));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.room-modal__icon {
+    display: grid;
+    width: 56px;
+    height: 56px;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 22px;
+}
+
+.room-modal__title {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.room-modal__desc {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.room-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.room-modal .wave {
+    padding: 6px;
+    border-radius: 14px;
+}
+
+.browser-warning {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.mic-test-box {
+    min-height: 54px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.mic-test-status,
+.mic-level {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+    .mic-test-status:empty {
+        display: none;
+    }
+/* #endregion */
+
+/* #region Trang Đang chấm điểm (Views/Interview/Scoring.cshtml) */
+.scoring-page {
+    width: min(620px, calc(100% - 40px));
+    margin: 56px auto;
+}
+
+.scoring-card {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    padding: 34px 34px 30px;
+    text-align: center;
+}
+
+.scoring-card__icon {
+    display: grid;
+    width: 84px;
+    height: 84px;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 32px;
+}
+
+.scoring-card h1 {
+    margin-top: 6px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.scoring-card__saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.scoring-card__lead {
+    max-width: 440px;
+    font-size: 15px;
+}
+
+.scoring-card .helper-text {
+    width: 100%;
+    text-align: left;
+}
+
+.scoring-card__note {
+    width: 100%;
+    padding-top: 16px;
+    border-top: 2px dashed;
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: left;
+}
+/* #endregion */
+
+/* #region Hiệu ứng + Responsive */
+@keyframes room-pulse {
+    50% {
+        opacity: .3;
+    }
+}
+
+@media (max-width: 720px) {
+    .room-bar {
+        gap: 10px;
+        padding: 12px 16px;
     }
 
-    .interview-room-header__actions {
-        width: 100%;
+    .room-bar__brand,
+    .room-bar__position {
+        display: none;
+    }
+
+    .room-bar__actions {
+        gap: 8px;
+    }
+
+    .room-progress {
+        padding: 0 16px;
+    }
+
+    .room-stage {
+        width: calc(100% - 28px);
+        margin-top: 18px;
+    }
+
+    .room-card {
+        padding: 20px 18px;
+    }
+
+    .room-replay {
+        margin-left: 0;
+    }
+
+    .live-timer {
+        grid-template-columns: auto auto;
         justify-content: space-between;
     }
 
-    .interview-room-progress {
-        padding: 14px 15px;
-        margin-bottom: 13px;
+    .live-bar {
+        grid-column: 1 / -1;
     }
 
-    .interview-room-stage {
-        padding: 20px 17px;
-        border-radius: 15px;
+    .room-dock .room-mic {
+        position: relative;
+        width: 100%;
+        justify-content: center;
     }
 
-        .interview-room-stage .asker {
-            gap: 10px;
-            margin-bottom: 18px;
-            padding-bottom: 16px;
+        .room-dock .room-mic .room-mic__icon {
+            position: absolute;
+            left: 8px;
         }
 
-        .interview-room-stage .face {
-            width: 43px;
-            height: 43px;
-            flex-basis: 43px;
-        }
-
-        .interview-room-stage .question {
-            font-size: 21px;
-        }
-
-        .interview-room-stage .answer {
-            padding: 15px 13px;
-        }
-
-        .interview-room-stage .dock {
-            display: grid;
-            grid-template-columns: repeat(2,minmax(0,1fr));
-        }
-
-            .interview-room-stage .dock .room-btn {
-                min-width: 0;
-                width: 100%;
-                padding-inline: 9px;
-            }
-
-            .interview-room-stage .dock #btn-speak {
-                grid-column: 1/-1;
-            }
-
-    .interview-room-page .modal-box {
-        padding: 21px 18px;
-    }
-}
-
-@media (max-width:440px) {
-    .interview-room-header__actions .room-btn {
+    .room-dock .room-btn {
         flex: 1;
     }
 
-    .interview-room-stage .asker .replay {
-        order: 4;
-    }
-
-    .interview-room-page .modal-actions {
-        flex-direction: column;
-    }
-
-    .interview-room-stage .score-retry .room-btn {
-        width: 100%;
+    .scoring-card {
+        padding: 26px 20px;
     }
 }
 
-@media (prefers-reduced-motion:reduce) {
-    .interview-room-page *, .interview-room-page *::before, .interview-room-page *::after {
-        transition: none !important;
-        animation: none !important;
+@media (prefers-reduced-motion: reduce) {
+    .status-tag.is-listening::before {
+        animation: none;
+    }
+
+    .room-progress .seg,
+    .room-answer,
+    .live-bar i,
+    .wave span {
+        transition: none;
     }
 }
 /* #endregion */

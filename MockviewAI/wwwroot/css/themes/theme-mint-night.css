@@ -1533,6 +1533,977 @@
 }
 /* #endregion */
 
+/* #region Trang Tạo buổi phỏng vấn */
+.interview-create-person--linh {
+    --persona: var(--color-persona-linh);
+}
+
+.interview-create-person--nam {
+    --persona: var(--color-persona-nam);
+}
+
+.interview-create-person--an {
+    --persona: var(--color-persona-an);
+}
+
+.interview-create-form,
+.interview-create-summary {
+    background: var(--color-surface);
+}
+
+.interview-create-section + .interview-create-section,
+.interview-create-option,
+.interview-create-role,
+.interview-create-mode,
+.interview-create-tape__segment {
+    border-color: var(--color-border);
+}
+
+.interview-create-section__head h2,
+.interview-create-count__value strong,
+.interview-create-summary h2,
+.interview-create-summary__rows dd {
+    color: var(--color-text);
+}
+
+.interview-create-section__head small,
+.interview-create-group__name,
+.interview-create-count__value,
+.interview-create-count__ticks,
+.interview-create-option small,
+.interview-create-summary__who small,
+.interview-create-summary__rows dt,
+.interview-create-tape__caption,
+.interview-create-mode span {
+    color: var(--color-muted);
+}
+
+/* Người phỏng vấn */
+.interview-create-person {
+    border-color: transparent;
+    background: var(--color-surface-soft);
+    color: var(--color-muted);
+}
+
+    .interview-create-person .interview-create-avatar {
+        background: var(--color-border);
+        color: var(--color-muted);
+    }
+
+    .interview-create-person .interview-create-person__role,
+    .interview-create-person .interview-create-person__detail {
+        opacity: .8;
+    }
+
+    .interview-create-person:hover {
+        border-color: var(--color-border);
+    }
+
+    .interview-create-person:has(:checked) {
+        border-color: var(--color-button-main);
+        background: var(--color-primary-soft);
+        box-shadow: 0 4px 0 var(--color-button-main-edge);
+        color: var(--color-text);
+    }
+
+        .interview-create-person:has(:checked) .interview-create-person__role,
+        .interview-create-person:has(:checked) .interview-create-person__detail {
+            opacity: 1;
+            color: var(--color-text-soft);
+        }
+
+.interview-create-person:has(:checked) .interview-create-avatar,
+.interview-create-summary__who .interview-create-avatar {
+    background: var(--persona);
+    color: var(--color-surface);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .16);
+}
+
+.interview-create-check {
+    background: var(--color-button-main);
+    color: var(--color-button-main-text);
+    box-shadow: 0 2px 0 var(--color-button-main-edge);
+}
+
+/* Vị trí, chế độ */
+.interview-create-role {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+    .interview-create-role:hover,
+    .interview-create-mode:hover {
+        border-color: var(--color-border-strong);
+    }
+
+    .interview-create-role:has(:checked) {
+        border-color: var(--color-button-main);
+        background: var(--color-button-main);
+        color: var(--color-button-main-text);
+        box-shadow: 0 3px 0 var(--color-button-main-edge);
+    }
+
+.interview-create-role__suggest {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+}
+
+.interview-create-role:has(:checked) .interview-create-role__suggest {
+    background: rgba(255, 255, 255, .55);
+    color: var(--color-button-main-text);
+}
+
+.interview-create-mode {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+    .interview-create-mode:has(:checked) {
+        border-color: var(--color-button-main);
+        background: var(--color-primary-soft);
+    }
+
+.interview-create-person:has(:focus-visible),
+.interview-create-role:has(:focus-visible),
+.interview-create-mode:has(:focus-visible) {
+    outline: 3px solid var(--color-info);
+    outline-offset: 3px;
+}
+
+/* Thanh số câu */
+.interview-create-range::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, var(--color-button-main) var(--fill, 0%), var(--color-border) var(--fill, 0%));
+}
+
+.interview-create-range::-moz-range-track {
+    background: var(--color-border);
+}
+
+.interview-create-range::-moz-range-progress {
+    background: var(--color-button-main);
+}
+
+.interview-create-range::-webkit-slider-thumb {
+    border-color: var(--color-button-main);
+    background: #ffffff;
+    box-shadow: 0 3px 0 var(--color-button-main-edge);
+}
+
+.interview-create-range::-moz-range-thumb {
+    border-color: var(--color-button-main);
+    background: #ffffff;
+    box-shadow: 0 3px 0 var(--color-button-main-edge);
+}
+
+.interview-create-range:focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 4px;
+}
+
+/* Công tắc */
+.interview-create-option {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.interview-create-switch {
+    background: var(--color-border);
+}
+
+    .interview-create-switch::after {
+        background: #ffffff;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, .15);
+    }
+
+    .interview-create-switch:checked {
+        background: var(--color-button-main);
+    }
+
+    .interview-create-switch:focus-visible {
+        outline: 3px solid var(--color-info);
+        outline-offset: 3px;
+    }
+
+/* Thông báo nhỏ */
+.interview-create-note {
+    background: var(--color-surface-soft);
+    color: var(--color-text-soft);
+}
+
+.interview-create-note--info {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+}
+
+.interview-create-note--mint {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+/* Thẻ tóm tắt */
+.interview-create-summary__who {
+    background: var(--color-surface-soft);
+    color: var(--color-text);
+}
+
+.interview-create-tape__segment {
+    background: var(--color-surface-soft);
+    color: var(--color-muted);
+}
+
+    .interview-create-tape__segment.is-intro {
+        border-color: var(--color-button-main);
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+    }
+/* #endregion */
+
+/* #region Trang Kết quả phỏng vấn */
+.interview-result-meta li,
+.interview-result-question,
+.interview-result-part,
+.interview-result-card {
+    background: var(--color-surface);
+}
+
+.interview-result-meta li,
+.interview-result-card h2,
+.interview-result-step__head h3,
+.interview-result-question,
+.interview-result-part__head,
+.interview-result-total__value,
+.interview-result-legend__item strong,
+.interview-result-feedback__group h3,
+.interview-result-feedback__summary,
+.interview-result-anxiety__value strong {
+    color: var(--color-text);
+}
+
+.interview-result-meta .interview-result-meta__live {
+    background: var(--color-button-alt);
+    color: var(--color-button-alt-text);
+}
+
+.interview-result-score__lead,
+.interview-result-step > p,
+.interview-result-question small,
+.interview-result-part p,
+.interview-result-part__head em,
+.interview-result-legend__item strong span,
+.interview-result-legend__item small,
+.interview-result-feedback__group ul,
+.interview-result-feedback__empty,
+.interview-result-feedback__foot p,
+.interview-result-side p,
+.interview-result-anxiety__value > span {
+    color: var(--color-muted);
+}
+
+.interview-result-step,
+.interview-result-feedback__summary {
+    background: var(--color-surface-soft);
+}
+
+    .interview-result-step:not(:last-child)::after {
+        color: var(--color-muted);
+    }
+
+.interview-result-step__number {
+    background: var(--color-surface);
+    color: var(--color-primary);
+}
+
+/* Ô từng câu + bảng nhãn: màu theo nhãn */
+.interview-result-question,
+.interview-result-legend__item,
+.interview-result-feedback__foot {
+    border-color: var(--color-border);
+}
+
+    .interview-result-question:hover {
+        border-color: var(--color-primary);
+    }
+
+    .interview-result-question:focus-visible {
+        outline: 3px solid var(--color-info);
+        outline-offset: 2px;
+    }
+
+.interview-result-question__icon {
+    background: var(--color-border);
+    color: var(--color-muted);
+}
+
+.is-dung .interview-result-question__icon {
+    background: var(--color-verdict-correct);
+    color: var(--color-surface);
+}
+
+.is-hoi_dac_biet .interview-result-question__icon {
+    background: var(--color-verdict-partial);
+    color: var(--color-surface);
+}
+
+.is-dac_biet .interview-result-question__icon {
+    background: var(--color-verdict-special);
+    color: var(--color-surface);
+}
+
+.is-sai .interview-result-question__icon {
+    background: var(--color-verdict-wrong);
+    color: var(--color-surface);
+}
+
+/* Thanh điểm */
+.interview-result-part progress {
+    background: var(--color-border);
+}
+
+    .interview-result-part progress::-webkit-progress-bar {
+        background: var(--color-border);
+    }
+
+    .interview-result-part progress::-webkit-progress-value {
+        background: var(--color-button-main);
+    }
+
+    .interview-result-part progress::-moz-progress-bar {
+        background: var(--color-button-main);
+    }
+
+.interview-result-part--delivery progress::-webkit-progress-value {
+    background: var(--color-button-alt);
+}
+
+.interview-result-part--delivery progress::-moz-progress-bar {
+    background: var(--color-button-alt);
+}
+
+.interview-result-voice li {
+    background: var(--color-surface-soft);
+    color: var(--color-muted);
+}
+
+/* Điểm tổng */
+.interview-result-total {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.interview-result-total__tag {
+    background: var(--color-surface);
+    color: var(--color-muted);
+}
+
+/* Thông báo */
+.interview-result-notice--info {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+}
+
+.interview-result-notice--warning {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.interview-result-notice--error {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+/* Nhận xét */
+.is-strength h3::before {
+    background: var(--color-button-main);
+}
+
+.is-improve h3::before {
+    background: var(--color-verdict-wrong);
+}
+
+.is-delivery h3::before {
+    background: var(--color-button-alt);
+}
+
+/* Dấu hiệu lo lắng */
+.interview-result-anxiety__level.is-low {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+}
+
+.interview-result-anxiety__level.is-medium {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.interview-result-anxiety__level.is-high {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.interview-result-anxiety__trend.is-decreasing {
+    color: var(--color-primary);
+}
+
+.interview-result-anxiety__trend.is-increasing {
+    color: var(--color-warning);
+}
+/* #endregion */
+
+/* #region Phòng phỏng vấn + Đang chấm điểm */
+.room-bar,
+.room-progress {
+    border-color: var(--color-nav-border);
+    background: var(--color-nav);
+}
+
+.room-bar__brand,
+.room-asker__text strong,
+.room-question__text,
+.live-clock,
+.transcript-text,
+.scoring-card h1,
+.room-modal__title {
+    color: var(--color-text);
+}
+
+    .room-bar__brand span {
+        color: var(--color-primary);
+    }
+
+.room-bar__step {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.room-bar__position,
+.room-asker__text small,
+.room-answer__label,
+.transcript-meta,
+.transcript-text.is-draft,
+.voice-note,
+.room-tips,
+.room-modal__desc,
+.scoring-card__lead,
+.scoring-card__note,
+.mic-test-status {
+    color: var(--color-muted);
+}
+
+.room-bar__mode.is-practice {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+}
+
+.room-bar__mode.is-live {
+    background: var(--color-button-alt);
+    color: var(--color-button-alt-text);
+}
+
+.room-bar__stop {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+    .room-bar__stop:hover:not(:disabled) {
+        background: var(--color-danger-soft-strong);
+    }
+
+.room-progress .seg {
+    background: var(--color-border);
+}
+
+    .room-progress .seg.done {
+        background: var(--color-button-main);
+    }
+
+    .room-progress .seg.now {
+        background: var(--color-button-alt);
+        box-shadow: 0 0 0 3px var(--color-info-soft);
+    }
+
+.room-card,
+.room-answer,
+.room-modal__box,
+.answer-input {
+    background: var(--color-surface);
+}
+
+/* Ảnh đại diện theo người phỏng vấn */
+.room-face {
+    color: var(--color-surface);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .16);
+}
+
+.room-face--linh {
+    background: var(--color-persona-linh);
+}
+
+.room-face--nam {
+    background: var(--color-persona-nam);
+}
+
+.room-face--an {
+    background: var(--color-persona-an);
+}
+
+.status-tag {
+    background: var(--color-surface-soft);
+    color: var(--color-muted);
+}
+
+    .status-tag.is-listening {
+        background: var(--color-mode-live-soft);
+        color: var(--color-mode-live);
+    }
+
+.room-replay,
+.room-btn--soft {
+    background: var(--color-button-soft);
+    color: var(--color-button-soft-text);
+}
+
+    .room-replay:hover:not(:disabled),
+    .room-btn--soft:hover:not(:disabled) {
+        background: var(--color-button-soft-hover);
+    }
+
+.interviewer-reaction,
+.last-answer,
+.mic-test-box {
+    background: var(--color-surface-soft);
+    color: var(--color-text-soft);
+}
+
+.followup-note {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+}
+
+/* Đồng hồ Thực chiến */
+.live-timer,
+.volume-hint,
+.browser-warning {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.live-bar {
+    background: var(--color-warning-border);
+}
+
+    .live-bar i {
+        background: var(--color-warning);
+    }
+
+.live-timer[data-low="1"] {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+    .live-timer[data-low="1"] .live-clock {
+        color: var(--color-danger);
+    }
+
+    .live-timer[data-low="1"] .live-bar i {
+        background: var(--color-danger);
+    }
+
+/* Khung trả lời: nét đứt khi chờ, viền cam khi đang ghi âm */
+.room-answer {
+    border-color: var(--color-border);
+}
+
+.room-stage:has(.status-tag.is-listening) .room-answer {
+    border-color: var(--color-mode-live);
+}
+
+.room-answer__rec {
+    background: var(--color-mode-live);
+    color: var(--color-on-mode-live);
+}
+
+.transcript-text .interim {
+    color: var(--color-subtle);
+}
+
+.voice-level[data-level="ok"],
+.mic-level[data-level="ok"],
+.mic-test-status.ok {
+    color: var(--color-success);
+}
+
+.voice-level[data-level="ok"] {
+    background: var(--color-success-soft);
+}
+
+.voice-level[data-level="warn"],
+.mic-level[data-level="warn"] {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.mic-test-status.error {
+    color: var(--color-danger);
+}
+
+.answer-input {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+}
+
+    .answer-input:focus {
+        border-color: var(--color-button-main);
+        box-shadow: 0 0 0 3px var(--color-primary-soft);
+    }
+
+.wave span {
+    background: var(--color-border-strong);
+}
+
+.wave.is-hearing span {
+    background: var(--color-mode-live);
+}
+
+.room-modal .wave {
+    background: var(--color-surface-soft);
+}
+
+    .room-modal .wave.is-hearing span {
+        background: var(--color-button-main);
+    }
+
+/* Nút micro */
+.room-mic {
+    background: var(--color-button-main);
+    color: var(--color-button-main-text);
+    box-shadow: 0 4px 0 var(--color-button-main-edge);
+}
+
+    .room-mic:hover:not(:disabled) {
+        background: var(--color-button-main-hover);
+    }
+
+.room-mic__icon {
+    background: var(--color-button-main-edge);
+    color: #ffffff;
+}
+
+.room-stage:has(.status-tag.is-listening) .room-mic,
+.room-stage:has(.status-tag.is-listening) .room-mic:hover:not(:disabled) {
+    background: var(--color-mode-live);
+    color: var(--color-on-mode-live);
+    box-shadow: 0 4px 0 var(--color-mode-live-border);
+}
+
+    .room-stage:has(.status-tag.is-listening) .room-mic .room-mic__icon {
+        background: rgba(0, 0, 0, .18);
+    }
+
+.room-btn--primary {
+    background: var(--color-button-main);
+    color: var(--color-button-main-text);
+    box-shadow: 0 3px 0 var(--color-button-main-edge);
+}
+
+    .room-btn--primary:hover:not(:disabled) {
+        background: var(--color-button-main-hover);
+    }
+
+.room-btn--ghost {
+    border-color: var(--color-border);
+    background: transparent;
+    color: var(--color-muted);
+}
+
+    .room-btn--ghost:hover:not(:disabled) {
+        border-color: var(--color-border-strong);
+        color: var(--color-text);
+    }
+
+.room-btn--danger {
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+    .room-btn--danger:hover:not(:disabled) {
+        background: var(--color-danger-hover);
+    }
+
+.room-btn:focus-visible,
+.room-mic:focus-visible,
+.room-replay:focus-visible,
+.room-bar__stop:focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 3px;
+}
+
+.helper-text {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+}
+
+    .helper-text.is-success {
+        background: var(--color-success-soft);
+        color: var(--color-success);
+    }
+
+    .helper-text.is-error {
+        background: var(--color-danger-soft);
+        color: var(--color-danger);
+    }
+
+/* Hộp thoại */
+.room-modal {
+    background: var(--color-loading-backdrop);
+}
+
+.room-modal__icon,
+.scoring-card__icon {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    box-shadow: 0 0 0 12px var(--color-surface-soft);
+}
+
+/* Trang Đang chấm điểm */
+.scoring-card__saved {
+    background: var(--color-button-soft);
+    color: var(--color-button-soft-text);
+}
+
+.scoring-card__note {
+    border-color: var(--color-border);
+}
+
+    .scoring-card__note strong {
+        color: var(--color-text);
+    }
+/* #endregion */
+
+/* #region Màn hình chờ chấm điểm (ScoringOverlay.js) */
+.scoring-overlay {
+    background: var(--color-loading-backdrop);
+}
+
+.scoring-overlay__box {
+    background: var(--color-surface);
+}
+
+.scoring-overlay__spinner {
+    border-color: var(--color-surface-soft);
+    border-top-color: var(--color-button-main);
+}
+
+.scoring-overlay__title {
+    color: var(--color-text);
+}
+
+.scoring-overlay__hint,
+.scoring-overlay__elapsed,
+.scoring-overlay__step {
+    color: var(--color-muted);
+}
+
+.scoring-overlay__step {
+    background: var(--color-surface-soft);
+}
+
+    .scoring-overlay__step i {
+        background: var(--color-border);
+        color: var(--color-muted);
+    }
+
+    .scoring-overlay__step.is-done {
+        color: var(--color-text);
+    }
+
+        .scoring-overlay__step.is-done i {
+            background: var(--color-button-main);
+            color: var(--color-button-main-text);
+        }
+
+    .scoring-overlay__step.is-current {
+        background: var(--color-button-soft);
+        color: var(--color-button-soft-text);
+    }
+
+        .scoring-overlay__step.is-current i {
+            background: var(--color-button-alt);
+            color: var(--color-button-alt-text);
+        }
+/* #endregion */
+
+/* #region Trang Xem lại từng câu */
+.interview-detail-back {
+    color: var(--color-primary);
+}
+
+.interview-detail-meta li,
+.interview-detail-score,
+.interview-detail-card {
+    background: var(--color-surface);
+}
+
+.interview-detail-meta li,
+.interview-detail-score dd,
+.interview-detail-side h2,
+.interview-detail-index__link,
+.interview-detail-turn__number,
+.interview-detail-bubble,
+.interview-detail-summary h2,
+.interview-detail-summary h3,
+.interview-detail-empty h2,
+.interview-detail-points__group h3 {
+    color: var(--color-text);
+}
+
+.interview-detail-meta .interview-detail-meta__live {
+    background: var(--color-button-alt);
+    color: var(--color-button-alt-text);
+}
+
+.interview-detail-score dt,
+.interview-detail-index__text small,
+.interview-detail-side__empty,
+.interview-detail-voice,
+.interview-detail-followup__why,
+.interview-detail-verdict__desc,
+.interview-detail-points__group p,
+.interview-detail-points__group ul,
+.interview-detail-skipped,
+.interview-detail-empty p,
+.interview-detail-summary ul {
+    color: var(--color-muted);
+}
+
+.interview-detail-score.is-total {
+    background: var(--color-button-main);
+    box-shadow: 0 3px 0 var(--color-button-main-edge);
+}
+
+    .interview-detail-score.is-total dt,
+    .interview-detail-score.is-total dd {
+        color: var(--color-button-main-text);
+    }
+
+.interview-detail-index__link:hover,
+.interview-detail-index__link:focus-visible {
+    background: var(--color-surface-soft);
+}
+
+.interview-detail-side__actions,
+.interview-detail-followup {
+    border-color: var(--color-border);
+}
+
+.interview-detail-delete {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+    .interview-detail-delete:hover {
+        background: var(--color-danger-soft-strong);
+    }
+
+/* Màu theo nhãn: --verdict dùng cho huy hiệu, chip, viền khung đánh giá */
+.is-dung {
+    --verdict: var(--color-verdict-correct);
+}
+
+.is-hoi_dac_biet {
+    --verdict: var(--color-verdict-partial);
+}
+
+.is-dac_biet {
+    --verdict: var(--color-verdict-special);
+}
+
+.is-sai {
+    --verdict: var(--color-verdict-wrong);
+}
+
+.is-none {
+    --verdict: var(--color-border-strong);
+}
+
+.interview-detail-badge,
+.interview-detail-verdict-chip {
+    background: var(--verdict);
+    color: var(--color-surface);
+}
+
+.interview-detail-verdict {
+    border-color: var(--color-border);
+    border-left-color: var(--verdict);
+}
+
+    .interview-detail-verdict__head strong {
+        color: var(--verdict);
+    }
+
+.interview-detail-turn__number,
+.interview-detail-bubble,
+.interview-detail-verdict__path,
+.interview-detail-verdict__feedback {
+    background: var(--color-surface-soft);
+}
+
+.interview-detail-verdict__path {
+    color: var(--color-muted);
+}
+
+.interview-detail-verdict__feedback {
+    color: var(--color-text-soft);
+}
+
+    .interview-detail-verdict__feedback b {
+        color: var(--color-primary);
+    }
+
+.interview-detail-msg.is-me .interview-detail-bubble {
+    background: var(--color-primary-soft);
+}
+
+.interview-detail-tag {
+    background: var(--color-info-soft);
+    color: var(--color-info);
+}
+
+.interview-detail-followup__why strong {
+    color: var(--color-info);
+}
+
+.interview-detail-face {
+    color: var(--color-surface);
+}
+
+.interview-detail-face--linh {
+    background: var(--color-persona-linh);
+}
+
+.interview-detail-face--nam {
+    background: var(--color-persona-nam);
+}
+
+.interview-detail-face--an {
+    background: var(--color-persona-an);
+}
+
+.interview-detail-face--me {
+    background: var(--color-border);
+    color: var(--color-muted);
+}
+
+.interview-detail-points__group.is-met li::before {
+    background: var(--color-button-main);
+    color: var(--color-button-main-text);
+}
+
+.interview-detail-points__group.is-missing li::before {
+    background: var(--color-border);
+    color: var(--color-muted);
+}
+/* #endregion */
+
 /* #region Thẻ Góp ý */
 .feedback-action-card {
     border-color: #2a4166;
